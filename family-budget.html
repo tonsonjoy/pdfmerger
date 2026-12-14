@@ -104,7 +104,18 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--gulf)}
 .fig-l{font-size:13px;color:rgba(234,241,245,.6);margin-bottom:2px}
 .fig-n{font-size:clamp(22px,3.2vw,32px);font-weight:700;line-height:1.1;white-space:nowrap}
 .fig-n small{font-family:var(--body);font-size:12px;font-weight:500;color:rgba(234,241,245,.55);margin-left:5px;letter-spacing:0}
-.c-inc{color:var(--sea)}.c-exp{color:var(--rose)}
+.c-inc{color:var(--sea)}.c-exp{color:var(--rose)}.c-loan{color:var(--gold)}
+.seg.three{grid-template-columns:repeat(3,1fr)}
+.seg button.on-loan{background:#fff;color:var(--gold);box-shadow:var(--shadow)}
+.tx-ic.loan{background:#F6EFDC}
+.loan-sum{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.loan-sum div{background:var(--pearl);border-radius:14px;padding:12px}
+.loan-sum span{display:block;font-size:13px;color:var(--gulf-2)}
+.loan-sum b{font-family:var(--display);font-size:20px;font-variant-numeric:tabular-nums}
+.loan-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.loan-row:last-child{border-bottom:none}
+.loan-row .lr-t{flex:1;min-width:0}
+.loan-row .lr-t small{display:block;color:var(--gulf-3);font-size:12px}
 .hero .c-inc{color:#6FD6B4}.hero .c-exp{color:#FF8FA8}
 .hero-tools{position:absolute;top:18px;right:20px;display:flex;gap:8px}
 .hero-tools .btn{background:rgba(255,255,255,.08);color:#EAF1F5;border-color:rgba(234,241,245,.2)}
@@ -340,14 +351,22 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--gulf)}
       <div class="card" id="formCard">
         <div class="card-t"><span id="formTitle">Add an entry</span><span class="sp"></span><button class="btn btn-g btn-s hidden" id="btnCancelEdit" type="button">Cancel edit</button></div>
         <form id="fTx">
-          <div class="seg" style="margin-bottom:16px">
+          <div class="seg three" style="margin-bottom:16px">
             <button type="button" id="tyExp" class="on-exp">Spending</button>
             <button type="button" id="tyInc">Income</button>
+            <button type="button" id="tyLoan">Loan</button>
           </div>
           <div class="grid3">
             <label class="f">Amount<input id="xAmt" type="number" inputmode="decimal" step="0.001" min="0.001" required placeholder="0.000"></label>
             <label class="f">Date<input id="xDate" type="date" required></label>
-            <label class="f">Category<select id="xCat"></select></label>
+            <label class="f" id="wCat">Category<select id="xCat"></select></label>
+            <label class="f hidden" id="wKind">What happened<select id="xKind">
+              <option value="lent">I lent money</option>
+              <option value="lentback">They paid me back</option>
+              <option value="borrowed">I borrowed money</option>
+              <option value="repaid">I paid them back</option>
+            </select></label>
+            <label class="f hidden" id="wParty">Person<input id="xParty" list="dlParty" maxlength="50" placeholder="Name" autocomplete="off"></label>
             <label class="f">Paid with<select id="xMethod"></select></label>
             <label class="f" style="grid-column:span 2">Note<input id="xNote" maxlength="250" placeholder="Optional"></label>
           </div>
@@ -358,7 +377,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--gulf)}
       <div class="card">
         <div class="card-t">This month's entries<span class="sp"></span><button class="btn btn-g btn-s" id="btnExport" type="button">Export to Excel</button></div>
         <div class="filters">
-          <select id="fType" aria-label="Filter by type"><option value="">Income and spending</option><option value="expense">Spending only</option><option value="income">Income only</option></select>
+          <select id="fType" aria-label="Filter by type"><option value="">Income and spending</option><option value="expense">Spending only</option><option value="income">Income only</option><option value="loan">Loans only</option></select>
           <select id="fWho" aria-label="Filter by person"><option value="">Everyone</option></select>
           <select id="fCat" aria-label="Filter by category"><option value="">All categories</option></select>
         </div>
@@ -367,6 +386,11 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--gulf)}
     </div>
 
     <div>
+      <div class="card" id="loanCard">
+        <div class="card-t">Lent and borrowed</div>
+        <div id="loans"></div>
+      </div>
+
       <div class="card" id="budCard">
         <div class="card-t">Monthly budget<span class="sp"></span><button class="btn btn-g btn-s" id="btnBud" type="button">Set budget</button></div>
         <div id="budView"></div>
@@ -412,6 +436,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--gulf)}
 <p class="foot">Only members of your household can see these entries.</p>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<datalist id="dlParty"></datalist>
 <script>
 /* ════════ CONFIG — change these to match your Appwrite project ════════ */
 const CONFIG = {
@@ -426,6 +451,14 @@ const CONFIG = {
 const EXPENSE_CATS = ['Groceries','Rent / Housing','Electricity & Water','Transport & Fuel','Dining out','School & Kids','Health & Medical','Phone & Internet','Shopping & Clothing','Money sent home','Loan / EMI','Insurance','Entertainment','Travel','Gifts & Charity','Household items','Other'];
 const INCOME_CATS  = ['Salary','Bonus','Freelance / Side work','Rental income','Investment returns','Refund','Gift','Other'];
 const METHODS      = ['Cash','Debit card','Credit card','BenefitPay','Bank transfer','Other'];
+const LOAN = {
+  lent:     {label:'Lent out',      title:p=>`Lent to ${p}`,       sign:-1},
+  lentback: {label:'Repaid to you', title:p=>`${p} paid you back`, sign:+1},
+  borrowed: {label:'Borrowed',      title:p=>`Borrowed from ${p}`, sign:+1},
+  repaid:   {label:'You repaid',    title:p=>`You paid back ${p}`, sign:-1},
+};
+const isLoan = t => Object.prototype.hasOwnProperty.call(LOAN,t);
+const txTitle = x => isLoan(x.type) ? LOAN[x.type].title(x.category) : x.category;
 const ICONS = {'Groceries':'🛒','Rent / Housing':'🏠','Electricity & Water':'💡','Transport & Fuel':'⛽','Dining out':'🍽','School & Kids':'🎒','Health & Medical':'💊','Phone & Internet':'📱','Shopping & Clothing':'🛍','Money sent home':'✈️','Loan / EMI':'🏦','Insurance':'🛡','Entertainment':'🎬','Travel':'🧳','Gifts & Charity':'🎁','Household items':'🧺','Salary':'💼','Bonus':'⭐','Freelance / Side work':'💻','Rental income':'🔑','Investment returns':'📈','Refund':'↩️','Gift':'🎁','Other':'•'};
 
 /* ════════ APPWRITE ════════ */
@@ -599,11 +632,14 @@ $('fInvite').onsubmit=async e=>{
 /* ════════ FORM ════════ */
 function fillSelect(el,arr){el.innerHTML=arr.map(c=>`<option>${esc(c)}</option>`).join('');}
 function setType(t){
-  S.type=t;
+  S.type=t;const loan=t==='loan';
   $('tyExp').className=t==='expense'?'on-exp':'';
   $('tyInc').className=t==='income'?'on-inc':'';
-  fillSelect($('xCat'),t==='expense'?EXPENSE_CATS:INCOME_CATS);
-  $('xBtn').textContent=S.editId?'Save changes':(t==='expense'?'Add spending':'Add income');
+  $('tyLoan').className=loan?'on-loan':'';
+  $('wCat').classList.toggle('hidden',loan);$('wKind').classList.toggle('hidden',!loan);$('wParty').classList.toggle('hidden',!loan);
+  $('xParty').required=loan;
+  if(!loan)fillSelect($('xCat'),t==='expense'?EXPENSE_CATS:INCOME_CATS);
+  $('xBtn').textContent=S.editId?'Save changes':(t==='expense'?'Add spending':t==='income'?'Add income':'Record loan');
 }
 let formReady=false;
 function initForm(){
@@ -613,6 +649,7 @@ function initForm(){
   setType('expense');
   $('tyExp').onclick=()=>setType('expense');
   $('tyInc').onclick=()=>setType('income');
+  $('tyLoan').onclick=()=>setType('loan');
   $('btnCancelEdit').onclick=resetForm;
   $('fCat').innerHTML='<option value="">All categories</option>'+[...new Set([...EXPENSE_CATS,...INCOME_CATS])].map(c=>`<option>${esc(c)}</option>`).join('');
   ['fType','fWho','fCat'].forEach(id=>$(id).onchange=renderList);
@@ -625,7 +662,10 @@ $('fTx').onsubmit=async e=>{
   e.preventDefault();
   const amt=Math.round(parseFloat($('xAmt').value)*1000)/1000;
   if(!(amt>0)){toast('Enter an amount');return;}
-  const data={teamId:S.team.$id,type:S.type,amount:amt,category:$('xCat').value,date:$('xDate').value,
+  const loan=S.type==='loan',party=$('xParty').value.trim().replace(/\s+/g,' ');
+  if(loan&&!party){toast('Enter the person\'s name');return;}
+  const realType=loan?$('xKind').value:S.type;
+  const data={teamId:S.team.$id,type:realType,amount:amt,category:loan?party:$('xCat').value,date:$('xDate').value,
     method:$('xMethod').value,note:$('xNote').value.trim(),addedBy:S.user.name||S.user.email,addedById:S.user.$id};
   const btn=$('xBtn');btn.disabled=true;
   try{
@@ -635,8 +675,9 @@ $('fTx').onsubmit=async e=>{
     }else{
       const perms=[Permission.read(Role.team(S.team.$id)),Permission.update(Role.team(S.team.$id)),Permission.delete(Role.team(S.team.$id))];
       const nd=await db.createDocument(CONFIG.databaseId,CONFIG.collection,ID.unique(),data,perms);
-      var newId=nd.$id;S.lastAdded=newId;coinBurst(btn,S.type==='expense');SFX.play(S.type==='expense'?'expense':'income');
-      toast(S.type==='expense'?'Spending added':'Income added');
+      var newId=nd.$id;S.lastAdded=newId;const out=realType==='expense'||(isLoan(realType)&&LOAN[realType].sign<0);
+      coinBurst(btn,out);SFX.play(out?'expense':'income');
+      toast(isLoan(realType)?`Saved: ${LOAN[realType].title(party)}`:realType==='expense'?'Spending added':'Income added');
     }
     const keepType=S.type;resetForm();setType(keepType);
     // jump to the month of the entry if different
@@ -664,9 +705,51 @@ async function loadMonth(){
     }
   }catch(err){$('txList').innerHTML=`<div class="empty" style="color:var(--red)">Could not load entries: ${esc(errText(err))}</div>`;return;}
   S.tx=all;
-  await loadBudget();
+  await Promise.all([loadBudget(),loadLoans()]);
   render();
 }
+
+/* ════════ LOANS (all months) ════════ */
+async function loadLoans(){
+  const all=[];let cursor=null;
+  try{
+    while(true){
+      const q=[Query.equal('teamId',S.team.$id),Query.equal('type',Object.keys(LOAN)),Query.orderAsc('date'),Query.limit(100)];
+      if(cursor)q.push(Query.cursorAfter(cursor));
+      const r=await db.listDocuments(CONFIG.databaseId,CONFIG.collection,q);
+      all.push(...r.documents);
+      if(r.documents.length<100)break;cursor=r.documents[r.documents.length-1].$id;
+    }
+  }catch(e){console.warn('Loans load failed',e);}
+  S.loans=all;
+}
+function renderLoans(){
+  const people={};
+  (S.loans||[]).forEach(x=>{
+    const k=x.category.trim().toLowerCase();const p=people[k]=people[k]||{name:x.category.trim(),owesMe:0,iOwe:0,last:x.date};
+    if(x.type==='lent')p.owesMe+=x.amount; if(x.type==='lentback')p.owesMe-=x.amount;
+    if(x.type==='borrowed')p.iOwe+=x.amount; if(x.type==='repaid')p.iOwe-=x.amount;
+    if(x.date>p.last)p.last=x.date;
+  });
+  $('dlParty').innerHTML=Object.values(people).map(p=>`<option value="${esc(p.name)}">`).join('');
+  const open=Object.values(people).filter(p=>Math.abs(p.owesMe)>0.0005||Math.abs(p.iOwe)>0.0005);
+  const toMe=open.reduce((s,p)=>s+Math.max(p.owesMe,0),0), byMe=open.reduce((s,p)=>s+Math.max(p.iOwe,0),0);
+  if(!(S.loans||[]).length){
+    $('loans').innerHTML='<div class="empty" style="padding:8px 0;text-align:left">Lent money to someone, or borrowed some? Choose <b>Loan</b> when you add an entry and it is tracked here until it is paid back.</div>';return;}
+  let h=`<div class="loan-sum"><div><span>Owed to you</span><b class="c-inc">${money(toMe)}</b></div><div><span>You owe</span><b class="c-exp">${money(byMe)}</b></div></div>`;
+  if(!open.length)h+='<div class="empty" style="padding:6px 0">Everything is settled.</div>';
+  open.sort((a,b)=>(b.owesMe+b.iOwe)-(a.owesMe+a.iOwe)).forEach(p=>{
+    const since=new Date(p.last+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+    const nm=esc(p.name),arg=esc(JSON.stringify(p.name));
+    if(p.owesMe>0.0005)h+=`<div class="loan-row"><div class="av">${esc(p.name.charAt(0).toUpperCase())}</div><div class="lr-t">${nm} owes you <b class="c-inc">${money(p.owesMe)}</b><small>Last entry ${since}</small></div><button class="btn btn-g btn-s" onclick='settleLoan(${arg},"lentback",${p.owesMe})'>Paid back</button></div>`;
+    if(p.iOwe>0.0005)h+=`<div class="loan-row"><div class="av">${esc(p.name.charAt(0).toUpperCase())}</div><div class="lr-t">You owe ${nm} <b class="c-exp">${money(p.iOwe)}</b><small>Last entry ${since}</small></div><button class="btn btn-g btn-s" onclick='settleLoan(${arg},"repaid",${p.iOwe})'>Pay back</button></div>`;
+  });
+  $('loans').innerHTML=h;
+}
+window.settleLoan=(name,kind,amt)=>{
+  resetForm();setType('loan');$('xKind').value=kind;$('xParty').value=name;$('xAmt').value=Math.round(amt*1000)/1000;
+  $('formCard').scrollIntoView({behavior:calm?'auto':'smooth',block:'start'});$('xAmt').focus({preventScroll:true});SFX.play('tick');
+};
 
 /* ════════ BUDGET ════════ */
 const ymKey = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}`;
@@ -750,24 +833,25 @@ function render(){
   countUp($('sInc'),inc,cur);countUp($('sExp'),exp,cur);setPearl(exp,inc);
   countUp($('sBal'),bal,cur,v=>v<0?'−':'');$('sBal').className='fig-n num '+(bal<0?'c-exp':'c-inc');
   computeOver();renderBudget(exp);
-  renderList();renderBreakdown(exp);renderByPerson();
+  renderList();renderBreakdown(exp);renderByPerson();renderLoans();
   document.querySelectorAll('.cur').forEach(e=>e.textContent=CONFIG.currency);
 }
 function renderList(){
   const ft=$('fType').value,fw=$('fWho').value,fc=$('fCat').value;
-  const rows=S.tx.filter(x=>(!ft||x.type===ft)&&(!fw||x.addedById===fw)&&(!fc||x.category===fc));
+  const rows=S.tx.filter(x=>(!ft||(ft==='loan'?isLoan(x.type):x.type===ft))&&(!fw||x.addedById===fw)&&(!fc||x.category===fc));
   if(!rows.length){$('txList').innerHTML='<div class="empty">No entries yet for this month.</div>';return;}
   let html='',lastDay='';
   rows.forEach(x=>{
     if(x.date!==lastDay){lastDay=x.date;const d=new Date(x.date+'T00:00:00');html+=`<div class="day">${d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}</div>`;}
-    const isInc=x.type==='income';
+    const loan=isLoan(x.type),isInc=loan?LOAN[x.type].sign>0:x.type==='income';
+    const icCls=loan?'loan':isInc?'inc':'exp',amCls=loan?'c-loan':isInc?'c-inc':'c-exp';
     const meta=[x.addedBy,x.method,x.note].filter(Boolean).map(esc).join(', ');
     const over=S.over.has(x.$id);
     const tag=over?`<span class="tag-over">${S.overCat.has(x.$id)?'Over category limit':'Over budget'}</span>`:'';
     const fresh=x.$id===S.lastAdded?' fresh':'';
-    html+=`<div class="tx${over?' over':''}${fresh}"><div class="tx-ic ${isInc?'inc':'exp'}">${ICONS[x.category]||'•'}</div>
-      <div class="tx-i"><div class="tx-c">${esc(x.category)}${tag}</div><div class="tx-m">${meta}</div></div>
-      <div class="tx-a ${isInc?'c-inc':'c-exp'}">${isInc?'+':'−'}${money(x.amount)}</div>
+    html+=`<div class="tx${over?' over':''}${fresh}"><div class="tx-ic ${icCls}">${loan?'🤝':(ICONS[x.category]||'•')}</div>
+      <div class="tx-i"><div class="tx-c">${esc(txTitle(x))}${tag}</div><div class="tx-m">${meta}</div></div>
+      <div class="tx-a ${amCls}">${isInc?'+':'−'}${money(x.amount)}</div>
       <div class="tx-act"><button class="ib" title="Edit" onclick="editTx('${x.$id}')">✎</button><button class="ib del" title="Delete" onclick="delTx('${x.$id}')">×</button></div></div>`;
   });
   $('txList').innerHTML=html;
@@ -788,7 +872,7 @@ function renderBreakdown(total){
   }).join('');
 }
 function renderByPerson(){
-  const m={};S.tx.forEach(x=>{const k=x.addedBy||'—';m[k]=m[k]||{inc:0,exp:0};m[k][x.type==='income'?'inc':'exp']+=x.amount;});
+  const m={};S.tx.forEach(x=>{const k=x.addedBy||'—';m[k]=m[k]||{inc:0,exp:0};if(x.type==='income')m[k].inc+=x.amount;else if(x.type==='expense')m[k].exp+=x.amount;});
   const arr=Object.entries(m);
   if(!arr.length){$('byPerson').innerHTML='<div class="empty">—</div>';return;}
   $('byPerson').innerHTML=arr.map(([n,v])=>`<div class="mem"><div class="av">${esc(n.charAt(0).toUpperCase())}</div><div>${esc(n)}</div><span class="st"><span class="c-inc">+${money(v.inc)}</span> &nbsp; <span class="c-exp">−${money(v.exp)}</span></span></div>`).join('');
@@ -797,14 +881,16 @@ function renderByPerson(){
 /* ════════ EDIT / DELETE ════════ */
 window.editTx=id=>{
   const x=S.tx.find(t=>t.$id===id);if(!x)return;
-  S.editId=id;setType(x.type);
-  $('xAmt').value=x.amount;$('xDate').value=x.date;$('xCat').value=x.category;$('xMethod').value=x.method||METHODS[0];$('xNote').value=x.note||'';
+  S.editId=id;
+  if(isLoan(x.type)){setType('loan');$('xKind').value=x.type;$('xParty').value=x.category;}
+  else{setType(x.type);$('xCat').value=x.category;}
+  $('xAmt').value=x.amount;$('xDate').value=x.date;$('xMethod').value=x.method||METHODS[0];$('xNote').value=x.note||'';
   $('formTitle').textContent='Edit entry';$('btnCancelEdit').classList.remove('hidden');$('xBtn').textContent='Save changes';
   $('formCard').scrollIntoView({behavior:'smooth',block:'start'});
 };
 window.delTx=async id=>{
   const x=S.tx.find(t=>t.$id===id);if(!x)return;
-  if(!confirm(`Delete ${x.category} ${money(x.amount)} ${CONFIG.currency}?`))return;
+  if(!confirm(`Delete "${txTitle(x)}" ${money(x.amount)} ${CONFIG.currency}?`))return;
   try{await db.deleteDocument(CONFIG.databaseId,CONFIG.collection,id);toast('Entry deleted');SFX.play('remove');if(S.editId===id)resetForm();await loadMonth();}
   catch(err){alert('Could not delete: '+errText(err));}
 };
@@ -812,12 +898,12 @@ window.delTx=async id=>{
 /* ════════ EXPORT ════════ */
 $('btnExport').onclick=()=>{
   if(!S.tx.length){toast('Nothing to export');return;}
-  const rows=[...S.tx].sort((a,b)=>a.date.localeCompare(b.date)).map(x=>({Date:x.date,Type:x.type==='income'?'Income':'Expense',Category:x.category,
-    [`Amount (${CONFIG.currency})`]:x.type==='income'?x.amount:-x.amount,Method:x.method||'',Note:x.note||'',AddedBy:x.addedBy||''}));
+  const rows=[...S.tx].sort((a,b)=>a.date.localeCompare(b.date)).map(x=>({Date:x.date,Type:isLoan(x.type)?LOAN[x.type].label:x.type==='income'?'Income':'Expense',Category:isLoan(x.type)?x.category+' (person)':x.category,
+    [`Amount (${CONFIG.currency})`]:isLoan(x.type)?LOAN[x.type].sign*x.amount:x.type==='income'?x.amount:-x.amount,Method:x.method||'',Note:x.note||'',AddedBy:x.addedBy||''}));
   const ws=XLSX.utils.json_to_sheet(rows);ws['!cols']=[{wch:11},{wch:9},{wch:22},{wch:14},{wch:14},{wch:30},{wch:16}];
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Entries');
   const m={};S.tx.forEach(x=>{const k=x.type+'|'+x.category;m[k]=(m[k]||0)+x.amount;});
-  const sum=Object.entries(m).map(([k,v])=>{const[t,c]=k.split('|');return{Type:t==='income'?'Income':'Expense',Category:c,Total:Math.round(v*1000)/1000};});
+  const sum=Object.entries(m).map(([k,v])=>{const[t,c]=k.split('|');return{Type:isLoan(t)?LOAN[t].label:t==='income'?'Income':'Expense',Category:c,Total:Math.round(v*1000)/1000};});
   XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(sum),'Summary');
   XLSX.writeFile(wb,`family-budget-${S.month.getFullYear()}-${pad(S.month.getMonth()+1)}.xlsx`);
 };
