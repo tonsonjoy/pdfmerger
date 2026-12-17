@@ -34,7 +34,7 @@ document.body.insertAdjacentHTML('beforeend',`
   <form class="f sect" id="fPass"><label>Current password<input type="password" id="aOld" required autocomplete="current-password"></label><label>New password<input type="password" id="aNew" required minlength="8" autocomplete="new-password"></label><div class="dacts wide"><button class="main">Change password</button></div></form>
   <p class="msg" id="accM" role="status"></p><div class="dacts"><button id="accX">Close</button></div></dialog>
 <p id="toast" role="status"></p>`);
-$('auth').innerHTML=`<div class="login"><h1 id="auT">Log in</h1><p id="auP"></p>
+$('auth').innerHTML=`<div class="login"><h2 class="lt" id="auT">Log in</h2><p id="auP"></p>
   <div class="tabs2" id="auTabs"><button type="button" id="auIn" aria-pressed="true">Log in</button><button type="button" id="auUp" aria-pressed="false">Create account</button></div>
   <form id="auF"><label id="auNL" hidden>Name<input id="auN" maxlength="100" autocomplete="name"></label><label id="auEL">Email<input type="email" id="auE" required autocomplete="email"></label><label id="auWL">Password<input type="password" id="auW" required minlength="8" autocomplete="current-password"></label>
   <button class="main" id="auB">Log in</button><button type="button" class="link" id="auFg">Forgot password?</button></form><p class="msg" id="auM" role="alert"></p></div>`;

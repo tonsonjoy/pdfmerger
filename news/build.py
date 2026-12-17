@@ -2,6 +2,9 @@
 """Turns news/data/<date>.json into article pages, the news list, the home page section and the sitemap.
 Run from the repo root:  python3 news/build.py      See news/README.md"""
 import json, re, sys, datetime as dt
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent/'src')); sys.dont_write_bytecode = True
+import seo
 from html import escape as e
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent; N = ROOT/'news'; SITE = 'https://eassyoffice.com'
@@ -58,7 +61,7 @@ for day, items in days:
         url = f"{SITE}/news/{s['file']}"; img = f"{SITE}/news/art/{s['art']}.webp"
         ld = json.dumps({'@context':'https://schema.org','@type':'NewsArticle','headline':s['title'],'description':s['summary'],'image':[img],'datePublished':str(day),'mainEntityOfPage':url,
             'author':{'@type':'Organization','name':'EassyOffice','url':SITE},'publisher':{'@type':'Organization','name':'EassyOffice'}}, ensure_ascii=False).replace('<', '\\u003c')
-        extra = f'<meta property="og:type" content="article"><meta property="og:title" content="{e(s["title"])}"><meta property="og:description" content="{e(s["summary"])}"><meta property="og:image" content="{img}"><meta property="og:url" content="{url}">\n<script type="application/ld+json">{ld}</script>\n'
+        extra = f'<meta name="robots" content="noindex, follow">\n<meta property="og:type" content="article"><meta property="og:title" content="{e(s["title"])}"><meta property="og:description" content="{e(s["summary"])}"><meta property="og:image" content="{img}"><meta property="og:url" content="{url}">\n<script type="application/ld+json">{ld}</script>\n'
         rest = ''.join(card(o, '') for o in items if o is not s)
         body = f'''<article>
   <h1>{e(s['title'])}</h1>
@@ -73,7 +76,7 @@ for day, items in days:
 <section class="more"><h2>Also that day</h2><div class="stories">{rest}</div></section>'''
         (N/s['file']).write_text(page(s['title'], s['summary'], s['file'], body, extra), 'utf-8')
 lst = '<h1 class="top">Business news, one coffee long</h1>\n' + '\n'.join(f'<section class="more"><h2><time datetime="{d}">{long(d)}</time></h2><div class="stories">{"".join(card(s, "") for s in it)}</div></section>' for d, it in days[:60])
-(N/'index.html').write_text(page('Business news summaries', 'Short daily business news summaries for busy offices, with links to the full reports.', '', lst), 'utf-8')
+(N/'index.html').write_text(seo.apply('news/index', page('News', 'News', '', lst, '<!-- seo:start --><!-- seo:end -->\n')), 'utf-8')
 
 day, items = days[0]
 sec = f'''<!-- news:start (written by news/build.py) -->
@@ -85,6 +88,6 @@ sec = f'''<!-- news:start (written by news/build.py) -->
 h = ROOT/'index.html'; t = h.read_text('utf-8'); t, n = re.subn(r'<!-- news:start.*?<!-- news:end -->', lambda m: sec, t, flags=re.S)
 if n != 1: sys.exit('index.html: news markers not found')
 h.write_text(t, 'utf-8')
-urls = [(f'{SITE}/', day)] + [(f'{SITE}/{p}', None) for p in ('edit-pdf.html','pdf-tools.html','renewals.html','daily-tasks.html','family-budget.html','features.html')] + [(f'{SITE}/news/', day)] + [(f"{SITE}/news/{s['file']}", d) for d, it in days for s in it]
+urls = [(f'{SITE}/', day)] + [(f'{SITE}/{p}', None) for p in ('edit-pdf.html','merge-pdf.html','split-pdf.html','compress-pdf.html','pdf-tools.html','renewals.html','daily-tasks.html','family-budget.html','features.html')] + [(f'{SITE}/news/', day)]
 (ROOT/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'<url><loc>{u}</loc>{f"<lastmod>{d}</lastmod>" if d else ""}</url>\n' for u, d in urls) + '</urlset>\n', 'utf-8')
 print(f'{long(day)}: {len(items)} stories on the home page, {sum(len(i) for _, i in days)} article pages')

@@ -68,5 +68,6 @@ function begin(){size();cup.hidden=false;say.hidden=true;size();
   if(calm){mode='park';x=W-S-14;y=H-S-14;put();cup.setAttribute('aria-label','Show today’s business news');return;}
   const r=room.getBoundingClientRect(),c=window.cupHome||[r.width*(W>1000?.55:.22),r.height*.62];x=r.left+c[0]-S*.4;y=Math.min(r.top+c[1]-S*.86,H-S-8);x=Math.min(W-S-8,Math.max(8,x));y=Math.max(60,y);put();talk('Coffee and news?');put();
   timer=setTimeout(wander,2800);}
-addEventListener('load',()=>setTimeout(begin,900));
+/* wait for the desk, so the cup starts in the right place */
+addEventListener('load',()=>{let n=0;const w=setInterval(()=>{if(++n>20||window.cupHome||n>2&&room.classList.contains('flat')){clearInterval(w);setTimeout(begin,700);}},250);});
 })();

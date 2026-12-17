@@ -10,3 +10,6 @@ Rules for stories
 - Never copy photos. `art` is one of our own drawings in `news/art`: apps, aviation, banking, cars, chips, cyber, energy, jobs, markets, property, retail, shipping. Use three different ones in a day.
 - `title` up to 75 characters, `summary` up to 130. `matters` is one practical line for an office, never investment advice.
 - Drawings come from `src/art3d.js`.
+
+Search engines
+- Article pages carry `noindex`, and only the news list is in the sitemap. Google's spam policy on "scaled content abuse" covers large numbers of AI-written pages, so these stay out of search to protect the rest of the site. Visitors can still read and share them.

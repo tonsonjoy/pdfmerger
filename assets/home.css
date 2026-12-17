@@ -50,3 +50,4 @@ footer{margin:0 var(--side);padding:24px 0;border-top:1px solid var(--line);colo
 @media(max-width:560px){#serve .go{display:grid;grid-template-columns:104px 1fr;gap:12px}#serve img{aspect-ratio:1}#serve .txt{padding:0}#serve strong{font-size:17px}#serve .txt span{font-size:14px;margin-top:3px}}
 @media(max-width:1000px){.ctas{grid-template-columns:1fr 1fr}.ctas .cta{font-size:15px;padding:13px 6px}}
 @media(min-width:1001px) and (max-height:760px){.say h1{font-size:clamp(34px,3.7vw,50px)}.say p{font-size:16px;margin:14px 0 18px}.ctas .cta{padding:10px 8px;font-size:15px}}
+.home .say p{color:#3A5165}

@@ -3,21 +3,33 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Daily tasks and notes | EassyOffice</title>
-<meta name="description" content="A private daily task list and notebook. Add one-time or repeating tasks, carry over what is not finished, and write a note for each day.">
+<title>Daily Task List and Notes, Free | EassyOffice</title>
+<meta name="description" content="A private daily to-do list with a note for each day. Repeat tasks every day or week, and carry over what you did not finish. Free.">
 <link rel="canonical" href="https://eassyoffice.com/daily-tasks.html">
+<!-- seo:start (src/seo.py) -->
+<meta property="og:type" content="website"><meta property="og:site_name" content="EassyOffice"><meta property="og:title" content="Daily Task List and Notes, Free"><meta property="og:description" content="A private daily to-do list with a note for each day. Repeat tasks every day or week, and carry over what you did not finish. Free."><meta property="og:url" content="https://eassyoffice.com/daily-tasks.html"><meta property="og:image" content="https://eassyoffice.com/assets/share-tasks.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "EassyOffice Daily tasks", "url": "https://eassyoffice.com/daily-tasks.html", "description": "A private daily to-do list with a note for each day. Repeat tasks every day or week, and carry over what you did not finish. Free.", "applicationCategory": "BusinessApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "EassyOffice", "url": "https://eassyoffice.com/"}}]}</script>
+<!-- seo:end -->
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml"><link rel="icon" href="assets/icon-96.png" sizes="96x96"><link rel="apple-touch-icon" href="assets/icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/site.css">
 <link rel="stylesheet" href="assets/work.css">
+<link rel="stylesheet" href="assets/help.css">
 </head>
 <body>
 <header class="bar"><a class="brand" href="/"><img src="assets/logo.svg" alt="">EassyOffice</a><nav aria-label="Main"><span class="work"><a href="renewals.html">Renewals</a><a href="daily-tasks.html" aria-current="page">Daily tasks</a><a href="family-budget.html">Family Budget</a></span><span class="rest"><a href="edit-pdf.html">Edit PDF</a><a href="pdf-tools.html">PDF tools</a><a href="news/">News</a><a href="features.html">Why us</a></span></nav></header>
 <main>
 <div class="who" id="who" hidden><span id="whoN"></span><button id="set">Account</button><button id="out">Log out</button></div>
 <div id="loading" class="loading">Loading…</div>
-<section id="auth" hidden data-about="Your tasks and notes are only for you."></section>
+<div class="front"><section id="auth" hidden data-about="Your tasks and notes are only for you."></section><!-- pitch:start --><section class="pitch"><h1>A fresh list for each working day</h1><p>Write down what needs doing today and tick it off. Anything unfinished moves to today, and every day has its own note.</p></section><!-- pitch:end --></div>
+<!-- help:start (src/seo.py) -->
+<section class="help">
+  <div><h2>How it works</h2><ol><li>Create a free account and add today’s tasks.</li><li>Set a task to repeat every day or every week if it comes back.</li><li>Tick tasks off as you finish. What is left shows up again today.</li><li>Write a note for the day. It saves while you type.</li></ol>
+  <h2>Also useful</h2><p class="also"><a href="renewals.html">Track renewals</a><a href="family-budget.html">Family Budget</a><a href="edit-pdf.html">Edit a PDF</a></p></div>
+  <div><h2>Questions</h2><h3>Who can see my tasks and notes?</h3><p>Only you. They are not shared with anyone else who uses EassyOffice.</p><h3>Can I use it on my phone and my computer?</h3><p>Yes. Log in with the same email on each one.</p><h3>Is it free?</h3><p>Yes.</p></div>
+</section>
+<!-- help:end -->
 <section id="app" hidden>
   <div class="head"><h1 id="dayT"></h1><button id="toToday">Go to today</button></div>
   <div class="week" id="week"></div>

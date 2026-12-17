@@ -3,21 +3,33 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Renewals and expiry tracker | EassyOffice</title>
-<meta name="description" content="Track CR, NHRA, employee visa, licence, insurance and contract expiry dates for several companies, with a pop-up for anything due in 30 days.">
+<title>CR, Visa and Licence Expiry Tracker, Free | EassyOffice</title>
+<meta name="description" content="Track CR, NHRA, employee visa, licence, insurance and contract expiry dates for every company you manage, with a pop-up for anything due in 30 days.">
 <link rel="canonical" href="https://eassyoffice.com/renewals.html">
+<!-- seo:start (src/seo.py) -->
+<meta property="og:type" content="website"><meta property="og:site_name" content="EassyOffice"><meta property="og:title" content="CR, Visa and Licence Expiry Tracker, Free"><meta property="og:description" content="Track CR, NHRA, employee visa, licence, insurance and contract expiry dates for every company you manage, with a pop-up for anything due in 30 days."><meta property="og:url" content="https://eassyoffice.com/renewals.html"><meta property="og:image" content="https://eassyoffice.com/assets/share-renewals.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "EassyOffice Renewals", "url": "https://eassyoffice.com/renewals.html", "description": "Track CR, NHRA, employee visa, licence, insurance and contract expiry dates for every company you manage, with a pop-up for anything due in 30 days.", "applicationCategory": "BusinessApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "EassyOffice", "url": "https://eassyoffice.com/"}}]}</script>
+<!-- seo:end -->
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml"><link rel="icon" href="assets/icon-96.png" sizes="96x96"><link rel="apple-touch-icon" href="assets/icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/site.css">
 <link rel="stylesheet" href="assets/work.css">
+<link rel="stylesheet" href="assets/help.css">
 </head>
 <body>
 <header class="bar"><a class="brand" href="/"><img src="assets/logo.svg" alt="">EassyOffice</a><nav aria-label="Main"><span class="work"><a href="renewals.html" aria-current="page">Renewals</a><a href="daily-tasks.html">Daily tasks</a><a href="family-budget.html">Family Budget</a></span><span class="rest"><a href="edit-pdf.html">Edit PDF</a><a href="pdf-tools.html">PDF tools</a><a href="news/">News</a><a href="features.html">Why us</a></span></nav></header>
 <main>
 <div class="who" id="who" hidden><span id="whoN"></span><button id="set">Account</button><button id="out">Log out</button></div>
 <div id="loading" class="loading">Loading…</div>
-<section id="auth" hidden data-about="For admin and HR."></section>
+<div class="front"><section id="auth" hidden data-about="For admin and HR."></section><!-- pitch:start --><section class="pitch"><h1>Know what expires next, in every company</h1><p>A free renewals tracker for owners, admin and HR in Bahrain and the Gulf. Keep CR, NHRA, visa, licence, insurance and contract dates in one list, and see what is due in the next 30 days.</p></section><!-- pitch:end --></div>
+<!-- help:start (src/seo.py) -->
+<section class="help">
+  <div><h2>How it works</h2><ol><li>Create a free account and add your first company. You can add more at any time.</li><li>Add each renewal with its type, number, start date and end date, or bring in your list with the Excel template.</li><li>When you open the page, a pop-up shows anything due within 30 days.</li><li>After you renew, enter the new dates so the list stays right.</li></ol>
+  <h2>Also useful</h2><p class="also"><a href="daily-tasks.html">Plan daily tasks</a><a href="merge-pdf.html">Merge PDF files</a><a href="edit-pdf.html">Edit a PDF</a></p></div>
+  <div><h2>Questions</h2><h3>What can I track?</h3><p>Commercial registration (CR), NHRA licences, employee visas, trade and professional licences, insurance and contracts. You can also create your own types, such as a fire safety certificate.</p><h3>Can I track more than one company?</h3><p>Yes. Each company has its own list, and you can see them together or one at a time.</p><h3>Can my staff use it?</h3><p>Yes. Invite people by email as an editor, who can change dates, or as a viewer, who can only look.</p><h3>Does it send email reminders?</h3><p>Not at the moment. The reminder is the pop-up you see when you open the page.</p><h3>Who can see my dates?</h3><p>Only you and the people you invite to that company.</p></div>
+</section>
+<!-- help:end -->
 <section id="app" hidden>
   <div class="head"><h1>Renewals and expiry dates</h1><div class="acts"><button id="mng">Companies and people</button><button id="addTy" class="ed">Add type</button><button id="xl">Excel</button><button id="addItem" class="main ed">Add renewal</button></div></div>
   <div id="first" class="empty" hidden><h2>Add your first company</h2><p>Every renewal belongs to a company. You can add more companies later.</p><br><button class="main" id="firstB">Add company</button></div>

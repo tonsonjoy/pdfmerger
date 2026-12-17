@@ -3,9 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Merge, split and compress PDF free | EassyOffice</title>
-<meta name="description" content="Merge, split and compress PDF files free in your browser. Files stay on your device.">
+<title>Merge, Split and Compress PDF Free | EassyOffice</title>
+<meta name="description" content="Join PDF files, split pages into new files or shrink a PDF for email. Free, no account and no upload: your files stay on your device.">
 <link rel="canonical" href="https://eassyoffice.com/pdf-tools.html">
+<!-- seo:start (src/seo.py) -->
+<meta property="og:type" content="website"><meta property="og:site_name" content="EassyOffice"><meta property="og:title" content="Merge, Split and Compress PDF Free"><meta property="og:description" content="Join PDF files, split pages into new files or shrink a PDF for email. Free, no account and no upload: your files stay on your device."><meta property="og:url" content="https://eassyoffice.com/pdf-tools.html"><meta property="og:image" content="https://eassyoffice.com/assets/share-pdf.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "EassyOffice PDF tools", "url": "https://eassyoffice.com/pdf-tools.html", "description": "Join PDF files, split pages into new files or shrink a PDF for email. Free, no account and no upload: your files stay on your device.", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "EassyOffice", "url": "https://eassyoffice.com/"}}]}</script>
+<!-- seo:end -->
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml"><link rel="icon" href="assets/icon-96.png" sizes="96x96"><link rel="apple-touch-icon" href="assets/icon-180.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -250,18 +254,19 @@ h1 em{font-style:normal;color:#0F747B;}
 .wrap{padding-top:24px}
 @media(min-width:1000px){.drop{min-height:42vh;display:flex;flex-direction:column;justify-content:center}}
 .pt{font-family:var(--display);font-size:clamp(30px,4.4vw,46px);line-height:1.08;letter-spacing:-1.2px;margin:0 0 10px;color:var(--ink)}
-.ps{color:var(--ink-2);font-size:17px;margin-bottom:28px}.ps a{color:var(--teal-dk)}
+.ps{color:var(--ink-2);font-size:17px;margin-bottom:28px}.ps a{color:var(--teal-dk)}a.tab{text-decoration:none}
 .tab.active,.smode.active,.cmode.active,.btn-p{background:var(--teal);border-color:var(--teal);color:#fff}
 .smode.active .smode-lb,.cmode.active .cmode-lb{color:#fff}.btn-p:hover:not(:disabled){color:#fff}
 .tab.active .tab-ic,.smode.active .smode-ic,.cmode.active .cmode-ic{filter:none}
 .drop-ic{animation:none}.out-inp,#pwin{font-size:16px}
 @media(max-width:480px){.cmodes{grid-template-columns:1fr}.copts{grid-template-columns:1fr}}
 </style>
+<link rel="stylesheet" href="assets/help.css">
 </head>
 <body>
 <header class="bar"><a class="brand" href="/"><img src="assets/logo.svg" alt="">EassyOffice</a>
   <nav aria-label="Main"><span class="work"><a href="renewals.html">Renewals</a><a href="daily-tasks.html">Daily tasks</a><a href="family-budget.html">Family Budget</a></span><span class="rest"><a href="edit-pdf.html">Edit PDF</a><a href="pdf-tools.html" aria-current="page">PDF tools</a><a href="news/">News</a><a href="features.html">Why us</a></span></nav></header>
-<div class="wrap">
+<main class="wrap">
 
 <h1 class="pt">Merge, split or compress a PDF</h1>
 <p class="ps">Files stay on your device. To change the words or pictures inside a PDF, use <a href="edit-pdf.html">Edit PDF</a>.</p>
@@ -276,10 +281,10 @@ h1 em{font-style:normal;color:#0F747B;}
 <!-- ══ MERGE ══ -->
 <div class="panel active" id="panel-merge">
   <div class="note" id="mnote" role="alert"></div>
-  <div class="drop" id="mdrop"><input type="file" id="mi" accept=".pdf" multiple>
+  <div class="drop" id="mdrop"><input type="file" id="mi" accept=".pdf" aria-label="PDF files to merge" multiple>
     <div class="drop-ic">📄</div>
     <div class="drop-title">Drop PDF files here</div>
-    <div class="drop-sub">or <u>browse to upload</u> — no file limit</div>
+    <div class="drop-sub">or <u>browse to choose</u> — no file limit</div>
   </div>
   <div class="stats" id="mstats">
     <div class="stat"><div class="stat-n" id="msf">0</div><div class="stat-l">Files</div></div>
@@ -297,7 +302,7 @@ h1 em{font-style:normal;color:#0F747B;}
 <div class="panel" id="panel-split">
   <div class="note" id="spnote" role="alert"></div>
   <div id="spdw">
-    <div class="drop" id="spdrop"><input type="file" id="spi" accept=".pdf">
+    <div class="drop" id="spdrop"><input type="file" id="spi" accept=".pdf" aria-label="PDF to split">
       <div class="drop-ic">✂️</div>
       <div class="drop-title">Drop a PDF to split</div>
       <div class="drop-sub">or <u>browse to select</u> — single file</div>
@@ -326,7 +331,7 @@ h1 em{font-style:normal;color:#0F747B;}
 <div class="panel" id="panel-compress">
   <div class="note" id="cpnote" role="alert"></div>
   <div id="cpdw">
-    <div class="drop" id="cpdrop"><input type="file" id="cpi" accept=".pdf">
+    <div class="drop" id="cpdrop"><input type="file" id="cpi" accept=".pdf" aria-label="PDF to compress">
       <div class="drop-ic">🗜</div>
       <div class="drop-title">Drop a PDF to compress</div>
       <div class="drop-sub">or <u>browse to select</u> — single file</div>
@@ -407,9 +412,17 @@ h1 em{font-style:normal;color:#0F747B;}
   </form>
 </dialog>
 
+<!-- help:start (src/seo.py) -->
+<section class="help">
+  <div><h2>Three PDF jobs on one page</h2><ol><li>Merge joins several PDFs into one, in the order you drag them.</li><li>Split saves every page as its own PDF, or only the page ranges you type.</li><li>Compress shrinks the pictures inside a PDF and leaves the text sharp.</li></ol>
+  <h2>Also useful</h2><p class="also"><a href="merge-pdf.html">Merge PDF files</a><a href="split-pdf.html">Split a PDF</a><a href="compress-pdf.html">Compress a PDF</a><a href="edit-pdf.html">Edit a PDF</a></p></div>
+  <div><h2>Questions</h2><h3>Are my files uploaded?</h3><p>No. Your browser does the work, so the files stay on your device.</p><h3>Do protected PDFs work?</h3><p>Yes, if you know the password. The page asks for it once. The new file is saved without the password, so keep it somewhere safe.</p></div>
+</section>
+<!-- help:end -->
+
 <!-- FOOTER -->
 <div class="footer"><div class="priv"><span class="pdot"></span>100% private — files never leave your device</div></div>
-</div>
+</main>
 
 <script>
 const{PDFDocument}=PDFLib;

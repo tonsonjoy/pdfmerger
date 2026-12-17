@@ -3,10 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>EassyOffice: free PDF editor and office tools in your browser</title>
-<meta name="description" content="Edit, merge, split and compress PDFs free in your browser. PDF files stay on your device. Also renewal tracking, daily tasks, a family budget and short daily business news.">
+<title>EassyOffice: Free PDF Editor and Office Tools Online</title>
+<meta name="description" content="Edit, merge, split and compress PDFs free in your browser, with no upload. Also track company renewals, daily tasks and a shared family budget.">
 <link rel="canonical" href="https://eassyoffice.com/">
-<meta property="og:title" content="EassyOffice: free PDF editor and office tools"><meta property="og:image" content="https://eassyoffice.com/logo.png">
+<!-- seo:start (src/seo.py) -->
+<meta property="og:type" content="website"><meta property="og:site_name" content="EassyOffice"><meta property="og:title" content="EassyOffice: Free PDF Editor and Office Tools Online"><meta property="og:description" content="Edit, merge, split and compress PDFs free in your browser, with no upload. Also track company renewals, daily tasks and a shared family budget."><meta property="og:url" content="https://eassyoffice.com/"><meta property="og:image" content="https://eassyoffice.com/assets/share-home.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://eassyoffice.com/#site", "name": "EassyOffice", "url": "https://eassyoffice.com/", "publisher": {"@id": "https://eassyoffice.com/#org"}}, {"@type": "Organization", "@id": "https://eassyoffice.com/#org", "name": "EassyOffice", "url": "https://eassyoffice.com/", "logo": "https://eassyoffice.com/assets/icon-512.png", "email": "mediafarmingspace@gmail.com"}]}</script>
+<!-- seo:end -->
 <meta name="theme-color" content="#EEF2F5">
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml"><link rel="icon" href="assets/icon-96.png" sizes="96x96"><link rel="apple-touch-icon" href="assets/icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -22,7 +25,7 @@
   <section class="hero">
     <div class="say">
       <h1>Get the paperwork done, then take a coffee break.</h1>
-      <p>Pick a tool up from the desk, or follow the cup for today’s business news. PDFs are edited in your browser and never leave your device.</p>
+      <p>Free tools to edit, merge and compress PDFs, track renewals and plan your day. Your PDFs never leave your device.</p>
       <div class="ctas"><a class="cta" href="edit-pdf.html">Edit a PDF</a><a class="cta" href="pdf-tools.html">Merge or split PDFs</a><a class="cta" href="renewals.html">Track renewals</a><a class="cta" href="daily-tasks.html">Plan daily tasks</a><a class="cta" href="family-budget.html">Open Family Budget</a><a class="cta" href="news/">Read the news</a></div>
     </div>
     <div class="room" id="sky">
@@ -43,9 +46,9 @@
       <h2>PDF tools</h2>
       <ul>
         <li><a href="edit-pdf.html"><strong>Edit</strong><span>Change text, pictures and colours with the original beside you</span></a></li>
-        <li><a href="pdf-tools.html#merge"><strong>Merge</strong><span>Join files in the order you choose</span></a></li>
-        <li><a href="pdf-tools.html#split"><strong>Split</strong><span>Save every page, or only the ranges you need</span></a></li>
-        <li><a href="pdf-tools.html#compress"><strong>Compress</strong><span>Make scans and photos small enough to email</span></a></li>
+        <li><a href="merge-pdf.html"><strong>Merge</strong><span>Join files in the order you choose</span></a></li>
+        <li><a href="split-pdf.html"><strong>Split</strong><span>Save every page, or only the ranges you need</span></a></li>
+        <li><a href="compress-pdf.html"><strong>Compress</strong><span>Make scans and photos small enough to email</span></a></li>
       </ul>
     </div>
     <a class="side ren" href="renewals.html"><h2>Renewals</h2><p>Track CR, NHRA, visa, insurance and contract dates for every company, and see what is due in 30 days.</p><span class="where">Needs a login</span></a>
@@ -64,6 +67,13 @@
 <p id="cupsay" aria-hidden="true" hidden></p>
 <div id="serve" role="region" aria-label="News from the coffee cup" hidden><a class="go" target="_blank" href="news/"><img alt=""><span class="txt"><strong></strong><span></span></span></a><div class="act"><button class="nextone">Next story</button><button class="park">Park the cup</button></div></div>
 <script src="assets/cup.js" defer></script>
-<script src="assets/office3d.js" type="module" async></script>
+<script>
+/* The 3D desk loads after the page is ready, and only where a graphics chip can draw it. Others get a picture of the desk. */
+(()=>{const room=document.getElementById('sky'),flat=()=>room.classList.add('flat');let ok=location.search.includes('3d=1');
+try{if(!ok){const g=document.createElement('canvas').getContext('webgl2',{failIfMajorPerformanceCaveat:true}),i=g&&g.getExtension('WEBGL_debug_renderer_info');
+ok=!!g&&!/swiftshader|llvmpipe|software|basic render/i.test(g.getParameter(i?i.UNMASKED_RENDERER_WEBGL:g.RENDERER));if(g)g.getExtension('WEBGL_lose_context')?.loseContext();}}catch(e){}
+if(!ok)return flat();const go=()=>import('./assets/office3d.js').catch(flat);
+addEventListener('load',()=>window.requestIdleCallback?requestIdleCallback(go,{timeout:1200}):setTimeout(go,200));})();
+</script>
 </body>
 </html>

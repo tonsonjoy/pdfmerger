@@ -1,0 +1,108 @@
+#!/usr/bin/env python3
+"""Search titles, share cards, structured data and help text for every page, plus the
+merge / split / compress pages (made from pdf-tools.html). Run from the repo root after
+changing pdf-tools.html or the text below:  python3 src/seo.py && python3 news/build.py"""
+import json, re, sys
+from html import escape as e
+from pathlib import Path
+R = Path(__file__).resolve().parent.parent; SITE = 'https://eassyoffice.com'
+BIZ = 'BusinessApplication'
+P = {
+'index': dict(t='EassyOffice: Free PDF Editor and Office Tools Online', img='home',
+  d='Edit, merge, split and compress PDFs free in your browser, with no upload. Also track company renewals, daily tasks and a shared family budget.'),
+'edit-pdf': dict(t='Edit PDF Text and Images Free, No Upload | EassyOffice', img='pdf', app='EassyOffice Edit PDF',
+  d='Change text, replace pictures and recolour shapes in a PDF with the original beside you. Free, no account, and the file never leaves your device.',
+  how=('How to edit a PDF', ['Choose a PDF, or drop it on the page. It opens twice: the original on the left and your copy on the right.', 'Click any text, picture or shape on the right. Type new words, replace the picture or pick a new colour.', 'Use Add text, Add picture or Add box for anything new, and drag items to move them.', 'Press Download PDF to save your copy. The file you started with is not changed.']),
+  qa=[('Is my PDF uploaded?', 'No. The editor runs inside your browser, so the file stays on your computer or phone.'), ('Can I edit a scanned PDF?', 'You can add text, boxes and pictures over a scan, or replace the scanned picture. The words inside a scan are part of a photo, so they cannot be retyped.'), ('Can I open a PDF that has a password?', 'Yes, if you know the password. The editor asks for it, and it never leaves the page.'), ('Do I need an account?', 'No. There is no account, no watermark and no charge.')],
+  also=['merge-pdf', 'compress-pdf', 'split-pdf']),
+'pdf-tools': dict(t='Merge, Split and Compress PDF Free | EassyOffice', img='pdf', app='EassyOffice PDF tools',
+  d='Join PDF files, split pages into new files or shrink a PDF for email. Free, no account and no upload: your files stay on your device.',
+  how=('Three PDF jobs on one page', ['Merge joins several PDFs into one, in the order you drag them.', 'Split saves every page as its own PDF, or only the page ranges you type.', 'Compress shrinks the pictures inside a PDF and leaves the text sharp.']),
+  qa=[('Are my files uploaded?', 'No. Your browser does the work, so the files stay on your device.'), ('Do protected PDFs work?', 'Yes, if you know the password. The page asks for it once. The new file is saved without the password, so keep it somewhere safe.')],
+  also=['merge-pdf', 'split-pdf', 'compress-pdf', 'edit-pdf']),
+'merge-pdf': dict(t='Merge PDF Files Free, No Upload | EassyOffice', img='pdf', app='EassyOffice Merge PDF', tab='merge', h1='Merge PDF files into one', sub='Put your PDFs in order and save them as a single file. Nothing is uploaded.', short='Merge PDF files',
+  d='Join PDF files into one in the order you choose. Free, no account, no watermark and no upload: your files stay on your device.',
+  how=('How to merge PDF files', ['Drop your PDFs on the page, or browse to choose them.', 'Drag the files into the order you want. The page shows the total pages and size.', 'Type a name for the new file and press Merge PDFs.', 'Press Download to save the single PDF.']),
+  qa=[('How many files can I merge?', 'There is no set limit. Very large files depend on the memory in your computer or phone.'), ('Does merging lower the quality?', 'No. Pages are copied as they are. If the result is too big to email, use Compress PDF afterwards.'), ('Are my files uploaded?', 'No. The files are joined by your own browser, which makes this suitable for contracts, payslips and ID copies.'), ('Can I merge a PDF that has a password?', 'Yes, if you know the password. The merged file is saved without it.')],
+  also=['split-pdf', 'compress-pdf', 'edit-pdf']),
+'split-pdf': dict(t='Split PDF Into Pages Free, No Upload | EassyOffice', img='pdf', app='EassyOffice Split PDF', tab='split', h1='Split a PDF into separate files', sub='Save every page on its own, or only the pages you need. Nothing is uploaded.', short='Split a PDF',
+  d='Save each PDF page as its own file, or take out only the page ranges you need. Free, no account and no upload: the file stays on your device.',
+  how=('How to split a PDF', ['Drop one PDF on the page, or browse to choose it.', 'Pick Every Page to get one file for each page, or Custom Ranges for the pages you want.', 'For ranges, type something like 1-3, 5 or 7-end. Each row becomes one new PDF.', 'Press Split PDF and download the files.']),
+  qa=[('How do I take one page out of a PDF?', 'Choose Custom Ranges and type that page number, for example 5. You get a new PDF with only that page.'), ('Is the original file changed?', 'No. The new files are copies, and your original stays as it was.'), ('Is my PDF uploaded?', 'No. Your browser splits the file on your own device.')],
+  also=['merge-pdf', 'compress-pdf', 'edit-pdf']),
+'compress-pdf': dict(t='Compress PDF Free, No Upload | EassyOffice', img='pdf', app='EassyOffice Compress PDF', tab='compress', h1='Compress a PDF', sub='Make scans and photos small enough to email, and keep the text sharp. Nothing is uploaded.', short='Compress a PDF',
+  d='Make a PDF smaller for email. Shrinks the pictures and keeps text sharp and searchable. Free, no account and no upload: the file stays on your device.',
+  how=('How to make a PDF smaller', ['Drop one PDF on the page, or browse to choose it.', 'Choose Recommended for most files, Extreme for the smallest size, or Less to protect the pictures.', 'For full control, open Custom options and set the resolution, picture quality and colour.', 'Press Compress PDF. The page shows how much was saved.']),
+  qa=[('Will the text become blurred?', 'No. Only the pictures are made smaller. Real text stays sharp, and you can still select and search it. In a scan the whole page is a picture, so check small print before you send it.'), ('Why did my PDF hardly shrink?', 'A PDF with mostly text, or with pictures that are already small, has little left to save.'), ('How do I get a scan below an email limit?', 'Try Extreme first. If it is still too big, open Custom options, lower the resolution and choose Grayscale.'), ('Is my PDF uploaded?', 'No. It is compressed by your own browser.')],
+  also=['merge-pdf', 'split-pdf', 'edit-pdf']),
+'renewals': dict(t='CR, Visa and Licence Expiry Tracker, Free | EassyOffice', img='renewals', app='EassyOffice Renewals', cat=BIZ,
+  d='Track CR, NHRA, employee visa, licence, insurance and contract expiry dates for every company you manage, with a pop-up for anything due in 30 days.',
+  h1='Know what expires next, in every company', sub='A free renewals tracker for owners, admin and HR in Bahrain and the Gulf. Keep CR, NHRA, visa, licence, insurance and contract dates in one list, and see what is due in the next 30 days.',
+  how=('How it works', ['Create a free account and add your first company. You can add more at any time.', 'Add each renewal with its type, number, start date and end date, or bring in your list with the Excel template.', 'When you open the page, a pop-up shows anything due within 30 days.', 'After you renew, enter the new dates so the list stays right.']),
+  qa=[('What can I track?', 'Commercial registration (CR), NHRA licences, employee visas, trade and professional licences, insurance and contracts. You can also create your own types, such as a fire safety certificate.'), ('Can I track more than one company?', 'Yes. Each company has its own list, and you can see them together or one at a time.'), ('Can my staff use it?', 'Yes. Invite people by email as an editor, who can change dates, or as a viewer, who can only look.'), ('Does it send email reminders?', 'Not at the moment. The reminder is the pop-up you see when you open the page.'), ('Who can see my dates?', 'Only you and the people you invite to that company.')],
+  also=['daily-tasks', 'merge-pdf', 'edit-pdf']),
+'daily-tasks': dict(t='Daily Task List and Notes, Free | EassyOffice', img='tasks', app='EassyOffice Daily tasks', cat=BIZ,
+  d='A private daily to-do list with a note for each day. Repeat tasks every day or week, and carry over what you did not finish. Free.',
+  h1='A fresh list for each working day', sub='Write down what needs doing today and tick it off. Anything unfinished moves to today, and every day has its own note.',
+  how=('How it works', ['Create a free account and add today’s tasks.', 'Set a task to repeat every day or every week if it comes back.', 'Tick tasks off as you finish. What is left shows up again today.', 'Write a note for the day. It saves while you type.']),
+  qa=[('Who can see my tasks and notes?', 'Only you. They are not shared with anyone else who uses EassyOffice.'), ('Can I use it on my phone and my computer?', 'Yes. Log in with the same email on each one.'), ('Is it free?', 'Yes.')],
+  also=['renewals', 'family-budget', 'edit-pdf']),
+'family-budget': dict(t='Shared Family Budget Tracker, Free | EassyOffice', img='budget', app='EassyOffice Family Budget', cat='FinanceApplication',
+  d='Record household income and spending with your partner, set a monthly budget in BHD and see when you go over. Free, with export to Excel.',
+  how=('How it works', ['Create a free account, start your household and invite your partner.', 'Both of you add income and spending as it happens.', 'Set a budget for the month. Anything that goes over it is shown in red.', 'Export the month to Excel when you want to keep a copy.']),
+  qa=[('Who can see our entries?', 'Only the members of your household.'), ('Which currency does it use?', 'Bahraini dinar (BHD).'), ('Is it free?', 'Yes.')],
+  also=['daily-tasks', 'renewals', 'edit-pdf']),
+'features': dict(t='Why EassyOffice: Private PDF Tools, Renewals and Tasks', img='home',
+  d='What EassyOffice does: edit PDFs without uploading them, track company renewals, plan daily tasks and share a family budget. Free, with nothing to install.'),
+'news/index': dict(t='Business News Summaries | EassyOffice', img='news', d='Short business news summaries for busy offices, with links to the full reports.'),
+}
+NAME = {'edit-pdf': 'Edit a PDF', 'merge-pdf': 'Merge PDF files', 'split-pdf': 'Split a PDF', 'compress-pdf': 'Compress a PDF', 'renewals': 'Track renewals', 'daily-tasks': 'Plan daily tasks', 'family-budget': 'Family Budget'}
+url = lambda k: SITE + '/' + {'index': '', 'news/index': 'news/'}.get(k, k + '.html')
+
+def head(k):
+    p = P[k]; u = url(k); img = f"{SITE}/assets/share-{p['img']}.jpg"
+    if k == 'index': ld = [{'@type': 'WebSite', '@id': SITE + '/#site', 'name': 'EassyOffice', 'url': SITE + '/', 'publisher': {'@id': SITE + '/#org'}}, {'@type': 'Organization', '@id': SITE + '/#org', 'name': 'EassyOffice', 'url': SITE + '/', 'logo': SITE + '/assets/icon-512.png', 'email': 'mediafarmingspace@gmail.com'}]
+    elif p.get('app'): ld = [{'@type': 'WebApplication', 'name': p['app'], 'url': u, 'description': p['d'], 'applicationCategory': p.get('cat', 'UtilitiesApplication'), 'operatingSystem': 'Any', 'browserRequirements': 'Requires JavaScript', 'isAccessibleForFree': True, 'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'USD'}, 'publisher': {'@type': 'Organization', 'name': 'EassyOffice', 'url': SITE + '/'}}]
+    else: ld = []
+    og = ''.join(f'<meta property="og:{a}" content="{e(b)}">' for a, b in [('type', 'website'), ('site_name', 'EassyOffice'), ('title', p['t'].replace(' | EassyOffice', '')), ('description', p['d']), ('url', u), ('image', img), ('image:width', '1200'), ('image:height', '630')])
+    s = f'<!-- seo:start (src/seo.py) -->\n{og}<meta name="twitter:card" content="summary_large_image">\n'
+    if ld: s += '<script type="application/ld+json">' + json.dumps({'@context': 'https://schema.org', '@graph': ld}, ensure_ascii=False).replace('<', '\\u003c') + '</script>\n'
+    return s + '<!-- seo:end -->'
+def helptext(k):
+    p = P[k]; h, steps = p['how']
+    return f'''<!-- help:start (src/seo.py) -->
+<section class="help">
+  <div><h2>{e(h)}</h2><ol>{''.join(f'<li>{e(x)}</li>' for x in steps)}</ol>
+  <h2>Also useful</h2><p class="also">{''.join(f'<a href="{a}.html">{e(NAME[a])}</a>' for a in p['also'])}</p></div>
+  <div><h2>Questions</h2>{''.join(f'<h3>{e(q)}</h3><p>{e(a)}</p>' for q, a in p['qa'])}</div>
+</section>
+<!-- help:end -->'''
+def sub1(rx, new, s, what):
+    s, n = re.subn(rx, lambda m: new, s, count=1, flags=re.S)
+    if n != 1: sys.exit('not found: ' + what)
+    return s
+def apply(k, s):
+    p = P[k]
+    s = sub1(r'<title>.*?</title>', f"<title>{e(p['t'])}</title>", s, k + ' title')
+    s = sub1(r'<meta name="description" content="[^"]*">', f'<meta name="description" content="{e(p["d"])}">', s, k + ' description')
+    s = sub1(r'<link rel="canonical" href="[^"]*">', f'<link rel="canonical" href="{url(k)}">', s, k + ' canonical')
+    s = sub1(r'<!-- seo:start.*?<!-- seo:end -->', head(k), s, k + ' seo markers')
+    if 'how' in p: s = sub1(r'<!-- help:start.*?<!-- help:end -->', helptext(k), s, k + ' help markers')
+    if k in ('renewals', 'daily-tasks'): s = sub1(r'<!-- pitch:start.*?<!-- pitch:end -->', f'<!-- pitch:start --><section class="pitch"><h1>{e(p["h1"])}</h1><p>{e(p["sub"])}</p></section><!-- pitch:end -->', s, k + ' pitch markers')
+    return s
+if __name__ == '__main__':
+    for k in P:
+        if 'tab' in P[k] or k == 'news/index': continue
+        f = R/(k + '.html'); f.write_text(apply(k, f.read_text('utf-8')), 'utf-8')
+    base = (R/'pdf-tools.html').read_text('utf-8')
+    for k in ('merge-pdf', 'split-pdf', 'compress-pdf'):
+        p = P[k]; s = apply(k, base)
+        s = sub1(r'<h1 class="pt">.*?</h1>\s*<p class="ps">.*?</p>', f'<h1 class="pt">{e(p["h1"])}</h1>\n<p class="ps">{e(p["sub"])}</p>', s, k + ' heading')
+        tabs = '<nav class="tabs" aria-label="PDF tools">' + ''.join(f'<a class="tab{" active" if t == p["tab"] else ""}" id="tab-{t}" href="{t}-pdf.html"{" aria-current=page" if t == p["tab"] else ""}><span class="tab-ic" aria-hidden="true">{i}</span> {t.title()}</a>' for t, i in (('merge', '🔗'), ('split', '✂️'), ('compress', '🗜'))) + '</nav>'
+        s = sub1(r'<div class="tabs">.*?</div>', tabs, s, k + ' tabs')
+        s = sub1(r'fromHash\(\);', f"T('{p['tab']}');", s.replace("addEventListener('hashchange',fromHash);", ''), k + ' tab script')
+        s = s.replace('<!DOCTYPE html>', f'<!DOCTYPE html>\n<!-- Made from pdf-tools.html by src/seo.py. Do not edit here. -->', 1)
+        (R/(k + '.html')).write_text(s, 'utf-8')
+    for k, p in P.items():
+        if not 25 <= len(p['t']) <= 62 or not 70 <= len(p['d']) <= 158: print('length check:', k, len(p['t']), len(p['d']))
+    print('ok', len(P), 'pages')
