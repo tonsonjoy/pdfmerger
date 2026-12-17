@@ -595,6 +595,7 @@ async function boot(){
 
 async function loadTeam(){
   const r = await teams.list();
+  r.teams = r.teams.filter(t=>!t.$id.startsWith('co-'));   // company teams belong to Renewals
   if(!r.teams.length){ show('vSetup'); return; }
   S.team = r.teams[0];
   $('houseName').textContent = S.team.name;

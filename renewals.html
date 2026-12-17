@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Renewals and expiry tracker | EassyOffice</title>
+<meta name="description" content="Track CR, NHRA, employee visa, licence, insurance and contract expiry dates for several companies, with a pop-up for anything due in 30 days.">
+<link rel="canonical" href="https://eassyoffice.com/renewals.html">
+<link rel="icon" href="assets/icon-96.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/work.css">
+</head>
+<body>
+<header class="bar"><a class="brand" href="/"><img src="assets/icon-96.png" alt="">EassyOffice</a><nav aria-label="Main"><a href="/">Home</a><a href="renewals.html" aria-current="page">Renewals</a><a href="daily-tasks.html">Daily tasks</a></nav></header>
+<main>
+<div class="who" id="who" hidden><span id="whoN"></span><button id="set">Account</button><button id="out">Log out</button></div>
+<div id="loading" class="loading">Loading…</div>
+<section id="auth" hidden data-about="For admin and HR."></section>
+<section id="app" hidden>
+  <div class="head"><h1>Renewals and expiry dates</h1><div class="acts"><button id="mng">Companies and people</button><button id="addTy" class="ed">Add type</button><button id="xl">Excel</button><button id="addItem" class="main ed">Add renewal</button></div></div>
+  <div id="first" class="empty" hidden><h2>Add your first company</h2><p>Every renewal belongs to a company. You can add more companies later.</p><br><button class="main" id="firstB">Add company</button></div>
+  <div id="work"><div class="status" id="status" role="group" aria-label="Filter by status"></div>
+  <div class="filters"><select id="fCo" aria-label="Company"></select><select id="fType" aria-label="Type"></select><input id="fQ" type="search" placeholder="Search name or number" aria-label="Search name or number"></div>
+  <div id="list"></div></div>
+<dialog id="dlg" aria-labelledby="dT"><h2 id="dT"></h2><form class="f" id="form">
+  <label>Company<select id="iCo" required></select></label><label>Type<select id="iType" required></select></label>
+  <label class="wide"><span id="nameL">Name</span><input id="iName" required maxlength="120"></label>
+  <label>Reference number<input id="iRef" maxlength="60"></label><label>Person responsible<input id="iWho" maxlength="80"></label>
+  <label>Start date<input type="date" id="iS" required max="2100-12-31"></label><label>End date<input type="date" id="iE" required max="2100-12-31"></label>
+  <label class="wide">Renewal cost (BD)<input type="number" id="iC" min="0" max="99999999" step="0.001"></label>
+  <label class="wide">Notes<textarea id="iN" maxlength="1000"></textarea></label><p class="err" id="iErr" role="alert"></p>
+  <div class="dacts wide"><button type="button" class="del" id="iDel">Delete</button><button type="button" id="iX">Cancel</button><button class="main">Save</button></div></form></dialog>
+<dialog id="pu" aria-labelledby="puT"><h2 id="puT"></h2><ul id="puL"></ul><div class="dacts"><button id="puX">Close</button><button class="main" id="puV">Show these items</button></div></dialog>
+<dialog id="tyD" aria-labelledby="tyT"><h2 id="tyT">Create new type</h2><form class="f" id="tyF"><label class="wide">Type name<input id="tyN" required maxlength="60" placeholder="For example: Fire safety certificate"></label><p class="err" id="tyE" role="alert"></p><div class="dacts wide"><button type="button" id="tyX">Cancel</button><button class="main">Save</button></div></form></dialog>
+<dialog id="coD" aria-labelledby="coT"><h2 id="coT">Companies and people</h2>
+  <form class="f" id="coF"><label class="wide">New company name<input id="coN" required maxlength="100"></label><div class="dacts wide"><button class="main">Add company</button></div></form>
+  <div class="sect" id="coV" hidden><label>Company<select id="coS"></select></label><div id="coM"></div><div class="acts" id="coA" style="margin-top:10px"><button id="coR">Rename company</button><button id="coDel" style="color:var(--red)">Delete company</button></div></div>
+  <form class="f sect" id="inF" hidden><h2 class="wide" style="margin-bottom:10px">Invite someone</h2><label>Name<input id="inN" required maxlength="100"></label><label>Email<input type="email" id="inE" required></label>
+    <label class="wide">Access<select id="inR"><option value="viewer">Can view only</option><option value="editor">Editor: can add, change, renew and delete</option></select></label>
+    <fieldset class="wide"><legend>Companies they can open</legend><div class="checks" id="inC"></div></fieldset><div class="dacts wide"><button class="main">Send invitation</button></div></form>
+  <p class="msg" id="coE" role="status"></p><div class="dacts"><button id="coX">Close</button></div></dialog>
+<dialog id="xlD" aria-labelledby="xlT"><h2 id="xlT">Excel</h2><p style="color:var(--ink-2);margin:6px 0 14px">Use the same columns to bring lists in or take them out.</p>
+  <div class="acts"><button id="xlE">Export this list</button><button id="xlM" class="ed">Download blank template</button><button id="xlI" class="ed main">Import a file</button></div><input type="file" id="xlF" accept=".xlsx,.xls,.csv" hidden>
+  <div id="xlP" hidden class="sect"><p id="xlS"></p><ul class="errs" id="xlErr"></ul><div class="dacts"><button class="main" id="xlGo"></button></div></div><p class="msg" id="xlMsg" role="status"></p><div class="dacts"><button id="xlX">Close</button></div></dialog>
+</section>
+</main>
+<script src="vendor/appwrite/sdk.js"></script>
+<script src="assets/work.js"></script>
+<script src="assets/renewals.js"></script>
+</body>
+</html>

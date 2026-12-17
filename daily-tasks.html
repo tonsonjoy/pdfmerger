@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily tasks and notes | EassyOffice</title>
+<meta name="description" content="A private daily task list and notebook. Add one-time or repeating tasks, carry over what is not finished, and write a note for each day.">
+<link rel="canonical" href="https://eassyoffice.com/daily-tasks.html">
+<link rel="icon" href="assets/icon-96.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/work.css">
+</head>
+<body>
+<header class="bar"><a class="brand" href="/"><img src="assets/icon-96.png" alt="">EassyOffice</a><nav aria-label="Main"><a href="/">Home</a><a href="renewals.html">Renewals</a><a href="daily-tasks.html" aria-current="page">Daily tasks</a></nav></header>
+<main>
+<div class="who" id="who" hidden><span id="whoN"></span><button id="set">Account</button><button id="out">Log out</button></div>
+<div id="loading" class="loading">Loading…</div>
+<section id="auth" hidden data-about="Your tasks and notes are only for you."></section>
+<section id="app" hidden>
+  <div class="head"><h1 id="dayT"></h1><button id="toToday">Go to today</button></div>
+  <div class="week" id="week"></div>
+  <div class="two"><div class="card"><h2>Tasks</h2><form class="quick" id="quick"><input id="qT" placeholder="Add a task" aria-label="Task" required maxlength="200"><select id="qR" aria-label="Repeat"><option value="">Once</option><option value="day">Every day</option><option value="week">Every week</option></select><button class="main">Add</button></form><div id="tl"></div></div>
+  <div class="card"><h2>Note for this day</h2><textarea id="dn" maxlength="5000" aria-label="Note for this day" placeholder="Write anything you want to remember about this day"></textarea><p class="saved" id="nS" role="status"></p></div></div>
+</section>
+</main>
+<script src="vendor/appwrite/sdk.js"></script>
+<script src="assets/work.js"></script>
+<script src="assets/tasks.js"></script>
+</body>
+</html>
