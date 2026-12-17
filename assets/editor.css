@@ -1,5 +1,4 @@
-.bar{max-width:1600px}
-main{max-width:1600px;margin:0 auto;padding:0 24px 32px}
+main{padding:0 var(--side) 32px}
 button{background:#fff;border:1px solid var(--line-2);border-radius:8px;padding:8px 14px;font-weight:500;font-size:15px;cursor:pointer;min-height:40px}
 button:hover:not(:disabled){border-color:var(--teal);color:var(--teal-dk)}
 button:disabled{opacity:.45;cursor:default}
