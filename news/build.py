@@ -31,14 +31,14 @@ def page(title, desc, path, body, extra=''):
 <title>{e(title)} | EassyOffice</title>
 <meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{SITE}/news/{path}">
-<link rel="icon" href="../assets/icon-96.png">
+<link rel="icon" href="../assets/logo.svg" type="image/svg+xml"><link rel="icon" href="../assets/icon-96.png" sizes="96x96"><link rel="apple-touch-icon" href="../assets/icon-180.png">
 {extra}<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/site.css">
 <link rel="stylesheet" href="../assets/news.css">
 </head>
 <body>
-<header class="bar"><a class="brand" href="/"><img src="../assets/icon-96.png" alt="">EassyOffice</a>
+<header class="bar"><a class="brand" href="/"><img src="../assets/logo.svg" alt="">EassyOffice</a>
   <nav aria-label="Main"><span class="work"><a href="../renewals.html">Renewals</a><a href="../daily-tasks.html">Daily tasks</a><a href="../family-budget.html">Family Budget</a></span><span class="rest"><a href="../edit-pdf.html">Edit PDF</a><a href="../pdf-tools.html">PDF tools</a><a href="./"{' aria-current="page"' if not path else ''}>News</a><a href="../features.html">Why us</a></span></nav></header>
 <main>
 {body}
