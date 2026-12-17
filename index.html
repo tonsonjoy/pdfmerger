@@ -4,35 +4,38 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>EassyOffice: free PDF editor and office tools in your browser</title>
-<meta name="description" content="Edit, merge, split and compress PDFs free in your browser. PDF files stay on your device. Also renewal tracking, daily tasks and a shared family budget.">
+<meta name="description" content="Edit, merge, split and compress PDFs free in your browser. PDF files stay on your device. Also renewal tracking, daily tasks, a family budget and short daily business news.">
 <link rel="canonical" href="https://eassyoffice.com/">
 <meta name="theme-color" content="#EEF2F5">
 <link rel="icon" href="assets/icon-96.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/stories.css">
 <link rel="stylesheet" href="assets/home.css">
 </head>
 <body class="home">
 <header class="bar"><a class="brand" href="/"><img src="assets/icon-96.png" alt="">EassyOffice</a>
-  <nav aria-label="Main"><a href="edit-pdf.html">Edit PDF</a><a href="pdf-tools.html">PDF tools</a><a href="features.html">Why us</a></nav></header>
+  <nav aria-label="Main"><a href="edit-pdf.html">Edit PDF</a><a href="pdf-tools.html">PDF tools</a><a href="news/">News</a><a class="wide" href="features.html">Why us</a></nav></header>
 <main>
   <section class="hero">
     <div class="say">
-      <h1>Get the paperwork done, then catch the moon.</h1>
-      <p>Pick a tool up from the desk. PDFs are edited in your browser and never leave your device.</p>
+      <h1>Get the paperwork done, then take a coffee break.</h1>
+      <p>Pick a tool up from the desk, or follow the cup for today’s business news. PDFs are edited in your browser and never leave your device.</p>
       <a class="cta" href="edit-pdf.html">Edit a PDF</a>
     </div>
     <div class="room" id="sky">
       <canvas id="view" aria-hidden="true"></canvas>
       <div id="tags"><a data-tool="pdf" href="pdf-tools.html">Merge, split, compress</a><a data-tool="edit" href="edit-pdf.html">Edit PDF</a><a data-tool="renew" href="renewals.html">Renewals</a><a data-tool="tasks" href="daily-tasks.html">Daily tasks</a><a data-tool="budget" href="family-budget.html">Family Budget</a></div>
-      <button id="moon" aria-label="Catch the moon"><canvas id="ball" width="220" height="220"></canvas>
-        <svg viewBox="0 0 100 100" aria-hidden="true"><g id="eyes"><ellipse cx="37" cy="46" rx="4.6" ry="6.4"/><ellipse cx="63" cy="46" rx="4.6" ry="6.4"/><circle cx="38.6" cy="43.6" r="1.6" fill="#fff"/><circle cx="64.6" cy="43.6" r="1.6" fill="#fff"/></g><path id="mouth" d="M40 62Q50 70 60 62"/></svg>
-      </button>
-      <p id="bubble">Catch me!</p>
-      <div id="won" role="status"></div>
     </div>
   </section>
+
+  <!-- news:start (written by news/build.py) -->
+  <section class="news" id="news">
+    <div class="newshead"><h2>Business news, one coffee long</h2><p><time datetime="2026-12-17">Thursday 17 December 2026</time></p><a href="news/">All news</a></div>
+    <div class="stories"><a class="story first" href="news/2026-12-17-eu-fines-tiktok-over-addictive-design.html" target="_blank"><img src="news/art/apps.webp" width="1200" height="675" loading="lazy" alt="Drawing of a phone with a tower of video cards coming out of the top, next to a judge&#x27;s hammer"><span class="txt"><h3>EU fines TikTok €1.91 billion over addictive design</h3><span class="sum">Brussels wants infinite scroll switched off. TikTok says it will fight the fine in court.</span></span></a><a class="story" href="news/2026-12-17-woolworths-online-shopping-offline-until-2027.html" target="_blank"><img src="news/art/cyber.webp" width="1200" height="675" loading="lazy" alt="Drawing of a laptop with a large yellow padlock in front of it"><span class="txt"><h3>Cyberattack keeps Woolworths&#x27; online shop shut until 2027</h3><span class="sum">Australia&#x27;s biggest supermarket chain is open in store, but web orders will not return this year.</span></span></a><a class="story" href="news/2026-12-17-westjet-cuts-flights-early-2027.html" target="_blank"><img src="news/art/aviation.webp" width="1200" height="675" loading="lazy" alt="Drawing of a small passenger plane flying between clouds"><span class="txt"><h3>WestJet trims flights as fuel costs bite</h3><span class="sum">Canada&#x27;s second-largest airline will fly 4.5% fewer flights from January to April.</span></span></a></div>
+  </section>
+  <!-- news:end -->
 
   <section class="tools" aria-label="Tools">
     <div class="pdf">
@@ -55,7 +58,11 @@
   </section>
 </main>
 <footer><p>© 2026 EassyOffice. Questions? <a href="mailto:mediafarmingspace@gmail.com">mediafarmingspace@gmail.com</a></p></footer>
-<script src="assets/moon.js" defer></script>
+<a id="cup" href="news/" target="_blank" aria-label="Today’s business news" hidden><i></i><i></i><i></i><img src="assets/cup.webp" width="280" height="224" alt="">
+  <svg viewBox="0 0 125 100" aria-hidden="true"><g id="eyes"><ellipse cx="36" cy="43" rx="4" ry="5.6"/><ellipse cx="58" cy="43" rx="4" ry="5.6"/><circle cx="37.4" cy="41" r="1.4" fill="#fff"/><circle cx="59.4" cy="41" r="1.4" fill="#fff"/></g><path id="mouth" d="M38 57Q46 64 54 57"/></svg></a>
+<p id="cupsay" aria-hidden="true" hidden></p>
+<div id="serve" role="region" aria-label="News from the coffee cup" hidden><a class="go" target="_blank" href="news/"><img alt=""><span class="txt"><strong></strong><span></span></span></a><div class="act"><button class="nextone">Next story</button><button class="park">Park the cup</button></div></div>
+<script src="assets/cup.js" defer></script>
 <script src="assets/office3d.js" type="module" async></script>
 </body>
 </html>

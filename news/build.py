@@ -1,0 +1,90 @@
+#!/usr/bin/env python3
+"""Turns news/data/<date>.json into article pages, the news list, the home page section and the sitemap.
+Run from the repo root:  python3 news/build.py      See news/README.md"""
+import json, re, sys, datetime as dt
+from html import escape as e
+from pathlib import Path
+ROOT = Path(__file__).resolve().parent.parent; N = ROOT/'news'; SITE = 'https://eassyoffice.com'
+ARTS = {p.stem for p in (N/'art').glob('*.webp')}
+days = []
+for f in sorted((N/'data').glob('*.json'), reverse=True):
+    day = dt.date.fromisoformat(f.stem); items = json.loads(f.read_text('utf-8')); seen = set()
+    if not 2 <= len(items) <= 4: sys.exit(f'{f.name}: needs 2 to 4 stories')
+    for s in items:
+        bad = [k for k in ('slug','art','alt','title','summary','body','matters','sources') if not s.get(k)]
+        if bad: sys.exit(f"{f.name}: {s.get('slug')} is missing {bad}")
+        if s['art'] not in ARTS: sys.exit(f"{f.name}: unknown picture {s['art']}; use one of {sorted(ARTS)}")
+        if not re.fullmatch(r'[a-z0-9-]+', s['slug']) or s['slug'] in seen: sys.exit(f"{f.name}: bad or repeated slug {s['slug']}")
+        if len(s['title']) > 75 or len(s['summary']) > 130: sys.exit(f"{f.name}: {s['slug']}: title max 75, summary max 130 characters")
+        if any(not u.startswith('https://') for _, u in s['sources']): sys.exit(f"{f.name}: {s['slug']}: sources must be https links")
+        seen.add(s['slug']); s['file'] = f"{f.stem}-{s['slug']}.html"
+    days.append((day, items))
+if not days: sys.exit('no news data')
+long = lambda d: f"{d:%A} {d.day} {d:%B %Y}"
+
+def page(title, desc, path, body, extra=''):
+    return f'''<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{e(title)} | EassyOffice</title>
+<meta name="description" content="{e(desc)}">
+<link rel="canonical" href="{SITE}/news/{path}">
+<link rel="icon" href="../assets/icon-96.png">
+{extra}<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/news.css">
+</head>
+<body>
+<header class="bar"><a class="brand" href="/"><img src="../assets/icon-96.png" alt="">EassyOffice</a>
+  <nav aria-label="Main"><a href="../edit-pdf.html">Edit PDF</a><a href="../pdf-tools.html">PDF tools</a><a href="./"{' aria-current="page"' if not path else ''}>News</a></nav></header>
+<main>
+{body}
+</main>
+<footer><p>News summaries are written by EassyOffice with the help of AI, from the sources linked on each page. Pictures are our own drawings. Spotted a mistake? <a href="mailto:mediafarmingspace@gmail.com">Tell us</a>.</p></footer>
+</body>
+</html>
+'''
+def card(s, base, tag='h3', cls='', tab=False):
+    t = ' target="_blank"' if tab else ''
+    return (f'<a class="story{cls}" href="{base}{s["file"]}"{t}><img src="{base}art/{s["art"]}.webp" width="1200" height="675" loading="lazy" alt="{e(s["alt"])}">'
+            f'<span class="txt"><{tag}>{e(s["title"])}</{tag}><span class="sum">{e(s["summary"])}</span></span></a>')
+
+for f in N.glob('20*.html'): f.unlink()
+for day, items in days:
+    for s in items:
+        url = f"{SITE}/news/{s['file']}"; img = f"{SITE}/news/art/{s['art']}.webp"
+        ld = json.dumps({'@context':'https://schema.org','@type':'NewsArticle','headline':s['title'],'description':s['summary'],'image':[img],'datePublished':str(day),'mainEntityOfPage':url,
+            'author':{'@type':'Organization','name':'EassyOffice','url':SITE},'publisher':{'@type':'Organization','name':'EassyOffice'}}, ensure_ascii=False).replace('<', '\\u003c')
+        extra = f'<meta property="og:type" content="article"><meta property="og:title" content="{e(s["title"])}"><meta property="og:description" content="{e(s["summary"])}"><meta property="og:image" content="{img}"><meta property="og:url" content="{url}">\n<script type="application/ld+json">{ld}</script>\n'
+        rest = ''.join(card(o, '') for o in items if o is not s)
+        body = f'''<article>
+  <h1>{e(s['title'])}</h1>
+  <p class="lead">{e(s['summary'])}</p>
+  <p class="date"><time datetime="{day}">{long(day)}</time></p>
+  <img class="pic" src="art/{s['art']}.webp" width="1200" height="675" alt="{e(s['alt'])}">
+  {''.join(f'<p>{e(p)}</p>' for p in s['body'])}
+  <aside><h2>For your office</h2><p>{e(s['matters'])}</p></aside>
+  <h2>Read the full reports</h2>
+  <ul class="src">{''.join(f'<li><a href="{e(u)}" target="_blank" rel="noopener">{e(n)}</a></li>' for n, u in s['sources'])}</ul>
+</article>
+<section class="more"><h2>Also that day</h2><div class="stories">{rest}</div></section>'''
+        (N/s['file']).write_text(page(s['title'], s['summary'], s['file'], body, extra), 'utf-8')
+lst = '<h1 class="top">Business news, one coffee long</h1>\n' + '\n'.join(f'<section class="more"><h2><time datetime="{d}">{long(d)}</time></h2><div class="stories">{"".join(card(s, "") for s in it)}</div></section>' for d, it in days[:60])
+(N/'index.html').write_text(page('Business news summaries', 'Short daily business news summaries for busy offices, with links to the full reports.', '', lst), 'utf-8')
+
+day, items = days[0]
+sec = f'''<!-- news:start (written by news/build.py) -->
+  <section class="news" id="news">
+    <div class="newshead"><h2>Business news, one coffee long</h2><p><time datetime="{day}">{long(day)}</time></p><a href="news/">All news</a></div>
+    <div class="stories">{''.join(card(s, 'news/', cls=' first' if i == 0 else '', tab=True) for i, s in enumerate(items))}</div>
+  </section>
+  <!-- news:end -->'''
+h = ROOT/'index.html'; t = h.read_text('utf-8'); t, n = re.subn(r'<!-- news:start.*?<!-- news:end -->', lambda m: sec, t, flags=re.S)
+if n != 1: sys.exit('index.html: news markers not found')
+h.write_text(t, 'utf-8')
+urls = [(f'{SITE}/', day)] + [(f'{SITE}/{p}', None) for p in ('edit-pdf.html','pdf-tools.html','renewals.html','daily-tasks.html','family-budget.html','features.html')] + [(f'{SITE}/news/', day)] + [(f"{SITE}/news/{s['file']}", d) for d, it in days for s in it]
+(ROOT/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'<url><loc>{u}</loc>{f"<lastmod>{d}</lastmod>" if d else ""}</url>\n' for u, d in urls) + '</urlset>\n', 'utf-8')
+print(f'{long(day)}: {len(items)} stories on the home page, {sum(len(i) for _, i in days)} article pages')

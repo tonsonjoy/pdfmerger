@@ -73,8 +73,9 @@ const tool={},make=(id,x,z,ry=0)=>{const g=new Group(),in_=new Group();g.positio
  const gold=mat('#F0C343',.45,0);for(const[x,z,n]of[[-.98,.25,6],[-.8,.66,3],[-1.02,-.22,2]])for(let i=0;i<n;i++)add(g,cyl(.21,.21,.06,32),gold,x+(i%2)*.015,.03+i*.063,z);}
 
 /* things that are just nice to have on a desk */
-{const m=new Group();m.position.set(-2.95,0,1.5);m.rotation.y=.5;desk.add(m);add(m,cyl(.36,.31,.74),'#FFFFFF',0,.37,0);add(m,cyl(.315,.315,.02),mat('#5B3A22',.3),0,.735,0,{cast:false});add(m,new TorusGeometry(.2,.055,12,28),'#FFFFFF',.4,.38,0);add(m,cyl(.365,.355,.16),TEAL,0,.3,0);
- const p=new Group();p.position.set(4.75,0,-1.45);desk.add(p);add(p,cyl(.42,.32,.62),'#F2F6F8',0,.31,0);add(p,cyl(.39,.39,.03),'#6B4A32',0,.61,0);const leaf=new SphereGeometry(.5,12,16);for(let i=0;i<9;i++){const a=i*2.4,t=.1+i*.045,h=1.75-i*.1,l=add(p,leaf,i%3===1?'#5FAE77':i%3?'#3F8F5F':'#4C9E6B',Math.cos(a)*(.06+t*.35),.6+h*.46,Math.sin(a)*(.06+t*.35));l.scale.set(.3,h,.07);l.rotation.set(Math.sin(a)*t,a*1.3,-Math.cos(a)*t);}}
+/* the cup itself is assets/cup.js; only its coaster stays here */
+add(desk,cyl(.52,.52,.05),'#C58B57',-2.95,.04,1.45);add(desk,new TorusGeometry(.33,.02,8,48),'#8A5A34',-2.95,.068,1.45,{rx:Math.PI/2,cast:false});
+{const p=new Group();p.position.set(4.75,0,-1.45);desk.add(p);add(p,cyl(.42,.32,.62),'#F2F6F8',0,.31,0);add(p,cyl(.39,.39,.03),'#6B4A32',0,.61,0);const leaf=new SphereGeometry(.5,12,16);for(let i=0;i<9;i++){const a=i*2.4,t=.1+i*.045,h=1.75-i*.1,l=add(p,leaf,i%3===1?'#5FAE77':i%3?'#3F8F5F':'#4C9E6B',Math.cos(a)*(.06+t*.35),.6+h*.46,Math.sin(a)*(.06+t*.35));l.scale.set(.3,h,.07);l.rotation.set(Math.sin(a)*t,a*1.3,-Math.cos(a)*t);}}
 /* wall clock showing the real time */
 const clock=new Group();clock.position.set(-2.6,4.75,-3.2);scene.add(clock);add(clock,cyl(.85,.85,.14,56),'#FFFFFF',0,0,0,{rx:Math.PI/2});add(clock,new TorusGeometry(.85,.07,14,64),INK,0,0,.06);for(let i=0;i<12;i++){const a=i*Math.PI/6;add(clock,box(i%3?.035:.06,i%3?.1:.17,.02,.008),INK,Math.sin(a)*.66,Math.cos(a)*.66,.08,{rz:-a,cast:false});}
 const hand=(w,l,c,z)=>{const g=new Group();g.position.z=z;clock.add(g);add(g,box(w,l,.02,.008),c,0,l/2-.08,0,{cast:false});return g;},hh=hand(.07,.46,INK,.1),mh=hand(.05,.64,INK,.12),sh=hand(.022,.7,'#B4233F',.14);add(clock,cyl(.05,.05,.06,20),'#B4233F',0,0,.15,{rx:Math.PI/2,cast:false});
@@ -99,7 +100,7 @@ function frame(t){
   tell();look.set(0,wide?1.25:1.1,0);cam.position.set(cx*1.6,(wide?8.4:9)+cy*.8,dist);cam.lookAt(look);cam.updateMatrixWorld();
   if(shadow){gl.shadowMap.needsUpdate=true;shadow=false;}gl.render(scene,cam);label();dirty=false;if(busy)wake();
 }
-function label(){for(const a of tags){const o=tool[a.dataset.tool],p=anchor[a.dataset.tool];v.set(p[0],p[1],p[2]);o.in.localToWorld(v).project(cam);const w=a.offsetWidth,x=Math.min(W-w-8,Math.max(8,(v.x+1)/2*W-w*(!wide&&a.dataset.tool==='tasks'?.95:.5)));a.style.transform=`translate(${x.toFixed(1)}px,${((1-v.y)/2*H-(below[a.dataset.tool]?-6:a.offsetHeight)).toFixed(1)}px)`;a.style.opacity=o.drop>0?0:1;}}
+function label(){v.set(-2.95,.07,1.45).project(cam);window.cupHome=[(v.x+1)/2*W,(1-v.y)/2*H];for(const a of tags){const o=tool[a.dataset.tool],p=anchor[a.dataset.tool];v.set(p[0],p[1],p[2]);o.in.localToWorld(v).project(cam);const w=a.offsetWidth,x=Math.min(W-w-8,Math.max(8,(v.x+1)/2*W-w*(!wide&&a.dataset.tool==='tasks'?.95:.5)));a.style.transform=`translate(${x.toFixed(1)}px,${((1-v.y)/2*H-(below[a.dataset.tool]?-6:a.offsetHeight)).toFixed(1)}px)`;a.style.opacity=o.drop>0?0:1;}}
 const wake=()=>{if(!raf&&seen&&!document.hidden)raf=requestAnimationFrame(frame);};
 setInterval(wake,1000); // the second hand
 scene.updateMatrixWorld(true);

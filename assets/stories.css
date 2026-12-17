@@ -1,0 +1,6 @@
+.stories{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:24px}
+.story{display:flex;flex-direction:column;text-decoration:none;color:inherit}
+.story img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:14px;display:block}
+.txt{display:block;padding-top:14px}.story h3{font-family:var(--display);font-weight:700;font-size:21px;line-height:1.2;letter-spacing:-.3px;text-wrap:balance}
+.story:hover h3{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
+.sum{display:block;color:var(--ink-2);margin-top:6px}
