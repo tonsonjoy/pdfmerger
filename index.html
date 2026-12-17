@@ -2,266 +2,65 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>EassyOffice — Browser-Based Office Suite</title>
-<link rel="icon" href="https://eassyoffice.com/logo.png">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-<style>
-  :root {
-    --ink: #0d1117;
-    --ink2: #4b5563;
-    --ink3: #9ca3af;
-    --surface: #ffffff;
-    --surface2: #f8fafc;
-    --border: #e2e8f0;
-    --primary: #0f4c8a;
-    --primary-lt: #dbeafe;
-    --radius: 10px;
-    --radius-lg: 16px;
-    --mono: 'IBM Plex Mono', monospace;
-    --sans: 'DM Sans', sans-serif;
-    --shadow: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.06);
-    --shadow-md: 0 4px 12px rgba(0,0,0,.10);
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: var(--sans); background: var(--ink); color: #fff; font-size: 15px; line-height: 1.6; min-height: 100vh; }
-
-  /* ── NAV ── */
-  nav {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: .9rem 2rem; border-bottom: 1px solid rgba(255,255,255,.08);
-    position: sticky; top: 0; background: rgba(13,17,23,.95);
-    backdrop-filter: blur(10px); z-index: 100;
-  }
-  .nav-logo { display: flex; align-items: center; gap: .7rem; text-decoration: none; }
-  .nav-logo img { width: 32px; height: 32px; border-radius: 6px; }
-  .nav-logo span { font-family: var(--mono); font-size: .95rem; font-weight: 600; color: #fff; letter-spacing: .02em; }
-  .nav-logo span em { color: #60a5fa; font-style: normal; }
-  .nav-links { display: flex; gap: 1.5rem; align-items: center; }
-  .nav-links a { color: rgba(255,255,255,.55); font-size: .88rem; text-decoration: none; transition: .15s; }
-  .nav-links a:hover { color: #fff; }
-
-  /* ── HERO ── */
-  .hero {
-    text-align: center; padding: 5rem 2rem 3.5rem;
-    max-width: 720px; margin: 0 auto;
-  }
-  .hero-badge {
-    display: inline-flex; align-items: center; gap: .5rem;
-    background: rgba(96,165,250,.12); border: 1px solid rgba(96,165,250,.25);
-    border-radius: 20px; padding: .3rem .9rem; font-size: .78rem;
-    color: #93c5fd; font-family: var(--mono); letter-spacing: .06em;
-    text-transform: uppercase; margin-bottom: 1.5rem;
-  }
-  .hero h1 {
-    font-size: clamp(2rem, 5vw, 3rem); font-weight: 600;
-    letter-spacing: -.03em; line-height: 1.15; margin-bottom: 1.2rem;
-  }
-  .hero h1 em { color: #60a5fa; font-style: normal; }
-  .hero p { color: rgba(255,255,255,.5); font-size: 1.05rem; max-width: 520px; margin: 0 auto; }
-
-  /* ── TOOLS GRID ── */
-  .tools-section { padding: 2rem 2rem 5rem; max-width: 1100px; margin: 0 auto; }
-  .section-label {
-    font-size: .75rem; font-family: var(--mono); color: rgba(255,255,255,.3);
-    text-transform: uppercase; letter-spacing: .1em; margin-bottom: 1.5rem;
-    padding-left: .25rem;
-  }
-  .tools-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: 1.25rem;
-  }
-  .tool-card {
-    background: rgba(255,255,255,.04);
-    border: 1px solid rgba(255,255,255,.09);
-    border-radius: var(--radius-lg);
-    padding: 1.75rem;
-    text-decoration: none;
-    color: inherit;
-    display: flex; flex-direction: column;
-    transition: .2s;
-    position: relative; overflow: hidden;
-  }
-  .tool-card:hover {
-    background: rgba(255,255,255,.07);
-    border-color: rgba(255,255,255,.18);
-    transform: translateY(-2px);
-    box-shadow: 0 8px 24px rgba(0,0,0,.25);
-  }
-  .tool-card::before {
-    content: ''; position: absolute; top: 0; left: 0; right: 0;
-    height: 2px; border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-    opacity: 0; transition: opacity .2s;
-  }
-  .tool-card:hover::before { opacity: 1; }
-  .card-pdf::before    { background: linear-gradient(90deg, #f87171, #fb923c); }
-  .card-hours::before  { background: linear-gradient(90deg, #34d399, #60a5fa); }
-  .card-payroll::before{ background: linear-gradient(90deg, #a78bfa, #60a5fa); }
-  .card-attend::before { background: linear-gradient(90deg, #60a5fa, #34d399); }
-
-  .card-icon {
-    width: 44px; height: 44px; border-radius: 10px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 1.4rem; margin-bottom: 1rem;
-  }
-  .card-pdf    .card-icon { background: rgba(248,113,113,.12); }
-  .card-hours  .card-icon { background: rgba(52,211,153,.12); }
-  .card-payroll.card-icon { background: rgba(167,139,250,.12); }
-  .card-attend .card-icon { background: rgba(96,165,250,.12); }
-
-  .card-tag {
-    display: inline-block; font-size: .68rem; font-family: var(--mono);
-    text-transform: uppercase; letter-spacing: .07em;
-    padding: .15rem .55rem; border-radius: 4px; margin-bottom: .6rem;
-    font-weight: 600;
-  }
-  .tag-local  { background: rgba(52,211,153,.15); color: #34d399; }
-  .tag-cloud  { background: rgba(96,165,250,.15); color: #60a5fa; }
-  .tag-new    { background: rgba(250,204,21,.15); color: #fbbf24; }
-
-  .card-title { font-size: 1.05rem; font-weight: 600; margin-bottom: .5rem; color: #fff; }
-  .card-desc  { font-size: .83rem; color: rgba(255,255,255,.45); line-height: 1.6; flex: 1; }
-  .card-features {
-    list-style: none; margin-top: 1rem; display: flex; flex-direction: column; gap: .3rem;
-  }
-  .card-features li {
-    font-size: .78rem; color: rgba(255,255,255,.35);
-    display: flex; align-items: center; gap: .5rem;
-  }
-  .card-features li::before { content: '—'; color: rgba(255,255,255,.2); flex-shrink: 0; }
-  .card-arrow {
-    margin-top: 1.2rem; font-size: .82rem; color: rgba(255,255,255,.3);
-    display: flex; align-items: center; gap: .4rem; transition: .2s;
-  }
-  .tool-card:hover .card-arrow { color: #60a5fa; gap: .6rem; }
-
-  /* ── WHY SECTION ── */
-  .why-section {
-    border-top: 1px solid rgba(255,255,255,.07);
-    padding: 4rem 2rem; max-width: 1100px; margin: 0 auto;
-  }
-  .why-grid {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 2rem; margin-top: 2rem;
-  }
-  .why-item { text-align: center; }
-  .why-icon { font-size: 1.8rem; margin-bottom: .75rem; }
-  .why-title { font-size: .95rem; font-weight: 600; margin-bottom: .4rem; }
-  .why-desc { font-size: .82rem; color: rgba(255,255,255,.4); line-height: 1.6; }
-
-  /* ── FOOTER ── */
-  footer {
-    border-top: 1px solid rgba(255,255,255,.07);
-    padding: 1.5rem 2rem; text-align: center;
-    font-size: .78rem; color: rgba(255,255,255,.25); font-family: var(--mono);
-  }
-  footer a { color: rgba(255,255,255,.4); text-decoration: none; }
-  footer a:hover { color: rgba(255,255,255,.7); }
-</style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EassyOffice: free PDF editor and office tools in your browser</title>
+<meta name="description" content="Edit, merge, split and compress PDFs free in your browser. PDF files stay on your device. Also bulk statement mailing and a shared family budget.">
+<link rel="canonical" href="https://eassyoffice.com/">
+<meta name="theme-color" content="#EEF2F5">
+<link rel="icon" href="assets/icon-96.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/home.css">
 </head>
 <body>
+<header class="bar"><a class="brand" href="/"><img src="assets/icon-96.png" alt="">EassyOffice</a>
+  <nav aria-label="Main"><a href="edit-pdf.html">Edit PDF</a><a href="pdf-tools.html">PDF tools</a><a href="features.html">Why us</a></nav></header>
+<main>
+  <section class="hero">
+    <div class="say">
+      <h1>Get the paperwork done, then catch the moon.</h1>
+      <p>Edit, merge, split and compress PDFs in your browser. Free, with no account, and your PDF files stay on your device.</p>
+      <a class="cta" href="edit-pdf.html">Edit a PDF</a>
+    </div>
+    <div class="sky" id="sky">
+      <i class="cloud c1"></i><i class="cloud c2"></i><i class="cloud c3"></i>
+      <div class="world" aria-hidden="true"><div class="desk" id="desk">
+        <div class="top"></div>
+        <div class="page p1"></div><div class="page p2"></div>
+        <div class="page p3"><b></b><s></s><s></s><s class="sh"></s>
+          <div class="chart"><span style="--h:34px;--x:0"><i></i><i></i><i></i></span><span style="--h:58px;--x:1"><i></i><i></i><i></i></span><span style="--h:44px;--x:2"><i></i><i></i><i></i></span><span style="--h:84px;--x:3" class="hi"><i></i><i></i><i></i></span></div></div>
+        <div class="page fly"><b></b><s></s><s></s><s class="sh"></s></div>
+        <div class="pencil"><i></i><i></i></div>
+      </div></div>
+      <button id="moon" aria-label="Catch the moon"><canvas id="ball" width="220" height="220"></canvas>
+        <svg viewBox="0 0 100 100" aria-hidden="true"><g id="eyes"><ellipse cx="37" cy="46" rx="4.6" ry="6.4"/><ellipse cx="63" cy="46" rx="4.6" ry="6.4"/><circle cx="38.6" cy="43.6" r="1.6" fill="#fff"/><circle cx="64.6" cy="43.6" r="1.6" fill="#fff"/></g><path id="mouth" d="M40 62Q50 70 60 62"/></svg>
+      </button>
+      <p id="bubble">Catch me!</p>
+      <div id="won" role="status"></div>
+    </div>
+  </section>
 
-<nav>
-  <a class="nav-logo" href="/">
-    <img src="https://eassyoffice.com/logo.png" alt="EassyOffice logo">
-    <span>Eassy<em>Office</em></span>
-  </a>
-  <div class="nav-links">
-    <a href="index.html">Tools</a>
-    <a href="features.html">Why Us</a>
-  </div>
-</nav>
-
-<section class="hero">
-  <div class="hero-badge">Browser-Based · Zero Upload · Free Forever</div>
-  <h1>Your office suite,<br><em>in your browser.</em></h1>
-  <p>Practical office tools — PDF processing, bulk statement mailing and family budgeting — running right in your browser. No accounts needed for local tools.</p>
-</section>
-
-<section class="tools-section">
-  <div class="section-label">Available Tools</div>
-  <div class="tools-grid">
-
-    <!-- PDF Tools -->
-    <a href="pdf-tools.html" class="tool-card card-pdf">
-      <div class="card-icon">📄</div>
-      <span class="card-tag tag-local">100% Local</span>
-      <div class="card-title">PDF Tools</div>
-      <div class="card-desc">Merge, split, and compress PDF files instantly. No uploads — everything runs locally in your browser at full speed.</div>
-      <ul class="card-features">
-        <li>Merge multiple PDFs</li>
-        <li>Split by page range</li>
-        <li>Compress with custom settings</li>
-        <li>Drag-and-drop reorder</li>
+  <section class="tools" aria-label="Tools">
+    <div class="pdf">
+      <h2>PDF tools</h2>
+      <ul>
+        <li><a href="edit-pdf.html"><strong>Edit</strong><span>Change text, pictures and colours with the original beside you</span></a></li>
+        <li><a href="pdf-tools.html#merge"><strong>Merge</strong><span>Join files in the order you choose</span></a></li>
+        <li><a href="pdf-tools.html#split"><strong>Split</strong><span>Save every page, or only the ranges you need</span></a></li>
+        <li><a href="pdf-tools.html#compress"><strong>Compress</strong><span>Make scans and photos small enough to email</span></a></li>
       </ul>
-      <div class="card-arrow">Open Tool →</div>
-    </a>
-
-    <!-- EassySOA — NEW -->
-<a href="soa-mailer.html" class="tool-card card-attend">
-  <div class="card-icon">📨</div>
-  <span class="card-tag tag-new">New · Cloud</span>
-  <div class="card-title">EassySOA — Bulk Statement Mailer</div>
-  <div class="card-desc">Upload client list + PDF statements, send personalized Statement of Account emails in bulk via Brevo.</div>
-  <ul class="card-features">
-    <li>CSV/XLSX client list upload</li>
-    <li>Auto-match PDFs by filename</li>
-    <li>Editable email template</li>
-    <li>Live send progress + logs</li>
-  </ul>
-  <div class="card-arrow">Open Tool →</div>
-</a>
-
-    <!-- Family Budget — NEW -->
-<a href="family-budget.html" class="tool-card card-pdf">
-  <div class="card-icon">👨‍👩‍👧</div>
-  <span class="card-tag tag-new">New · Cloud</span>
-  <div class="card-title">Family Budget</div>
-  <div class="card-desc">Record household income and expenses together with your partner. Set a monthly budget and see instantly when spending goes over.</div>
-  <ul class="card-features">
-    <li>Shared household login</li>
-    <li>Monthly &amp; per-category budgets</li>
-    <li>Over-budget entries flagged in red</li>
-    <li>Export month to Excel</li>
-  </ul>
-  <div class="card-arrow">Open Tool →</div>
-</a>
-
-  </div>
-</section>
-
-<section class="why-section">
-  <div class="section-label">Why EassyOffice</div>
-  <div class="why-grid">
-    <div class="why-item">
-      <div class="why-icon">🔒</div>
-      <div class="why-title">100% Private</div>
-      <div class="why-desc">PDF tools process files entirely on your device. Nothing is ever uploaded to a server.</div>
     </div>
-    <div class="why-item">
-      <div class="why-icon">⚡</div>
-      <div class="why-title">Instant Processing</div>
-      <div class="why-desc">No server queues or upload waits. Tools run at full local CPU speed — results in seconds.</div>
-    </div>
-    <div class="why-item">
-      <div class="why-icon">🆓</div>
-      <div class="why-title">Free Forever</div>
-      <div class="why-desc">No subscriptions, no trial expiry, no credit card. All tools are completely free with no hidden limits.</div>
-    </div>
-    <div class="why-item">
-      <div class="why-icon">☁️</div>
-      <div class="why-title">Cloud When Needed</div>
-      <div class="why-desc">Cloud tools use Appwrite for secure sync — your data, your Appwrite project.</div>
-    </div>
-  </div>
-</section>
+    <a class="side" href="soa-mailer.html"><h2>EassySOA</h2><p>Send each client their own statement of account by email, matched from your PDF files.</p><span class="where">Uses the cloud</span></a>
+    <a class="side" href="family-budget.html"><h2>Family Budget</h2><p>Record income and spending with your partner, and see when a month goes over.</p><span class="where">Uses the cloud</span></a>
+  </section>
 
-<footer>
-  Files never leave your device for local tools &nbsp;·&nbsp;
-  Support: <a href="mailto:mediafarmingspace@gmail.com">mediafarmingspace@gmail.com</a>
-  &nbsp;·&nbsp; © 2025 EassyOffice · Browser-Based Excellence
-</footer>
-
+  <section class="why">
+    <h2>Your PDFs never leave your device</h2>
+    <p>The PDF tools run inside your browser tab, so there is no upload and no waiting for a server. EassySOA and Family Budget store their data in the cloud, because they need to send email and share entries.</p>
+  </section>
+</main>
+<footer><p>© 2026 EassyOffice. Questions? <a href="mailto:mediafarmingspace@gmail.com">mediafarmingspace@gmail.com</a></p></footer>
+<script src="assets/moon.js" defer></script>
 </body>
 </html>

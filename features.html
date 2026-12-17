@@ -4,45 +4,43 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>EassyOffice — Why EassyOffice</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" href="assets/icon-96.png">
+<link rel="stylesheet" href="assets/site.css">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
 :root{
-  --black:#090909;--off-black:#111;--card:#161616;--card-h:#1d1d1d;
-  --border:#272727;--border-l:#333;--white:#f0f0f0;
-  --wd:rgba(240,240,240,.6);--wm:rgba(240,240,240,.3);--wf:rgba(240,240,240,.06);
-  --green:#22c55e;--r-xl:18px;--r-lg:13px;--r-md:10px;--r-sm:7px;
+  --black:#EEF2F5;--off-black:#EEF2F5;--card:#fff;--card-h:#F5F9FA;
+  --border:#D5DEE5;--border-l:#B9C7D1;--white:#16324A;
+  --wd:#3D5466;--wm:#566C7C;--wf:#EEF4F6;
+  --green:#0A6B45;--r-xl:18px;--r-lg:13px;--r-md:10px;--r-sm:7px;
 }
-body{background:var(--black);color:var(--white);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased;}
-body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
-  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.035'/%3E%3C/svg%3E");
-  opacity:.45;}
-.sgrid{position:fixed;inset:0;z-index:0;pointer-events:none;
-  background-image:linear-gradient(rgba(255,255,255,.012) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.012) 1px,transparent 1px);
-  background-size:64px 64px;}
-.wrap{position:relative;z-index:1;max-width:860px;margin:0 auto;padding:60px 24px 120px;}
+body{background:var(--black);color:var(--white);font-family:var(--body);min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased;}
+
+
+.wrap{position:relative;z-index:1;max-width:860px;margin:0 auto;padding:40px 24px 100px;}
 
 /* NAV */
 .nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:64px;animation:fadeUp .5s ease both;}
 .nav-brand{display:flex;align-items:center;gap:10px;}
-.nav-wordmark{font-family:'DM Mono',monospace;font-size:13px;font-weight:500;color:var(--white);letter-spacing:-.2px;}
+.nav-wordmark{font-family:var(--body);font-size:14px;font-weight:500;color:var(--white);letter-spacing:-.2px;}
 .nav-links{display:flex;align-items:center;gap:6px;}
-.nav-link{font-size:11px;font-weight:500;color:var(--wm);padding:6px 13px;border-radius:var(--r-sm);border:1px solid transparent;text-decoration:none;transition:all .16s;font-family:'DM Mono',monospace;letter-spacing:.3px;}
+.nav-link{font-size:13px;font-weight:500;color:var(--wm);padding:6px 13px;border-radius:var(--r-sm);border:1px solid transparent;text-decoration:none;transition:all .16s;font-family:var(--body);letter-spacing:.3px;}
 .nav-link:hover{color:var(--wd);border-color:var(--border);}
 .nav-link.active{color:var(--white);background:var(--wf);border-color:var(--border-l);}
 
 /* HERO */
 .hero{margin-bottom:72px;animation:fadeUp .6s .05s ease both;}
-.eyebrow{display:inline-flex;align-items:center;gap:8px;background:var(--wf);border:1px solid var(--border);padding:5px 12px;border-radius:100px;font-size:10px;font-family:'DM Mono',monospace;color:var(--wm);letter-spacing:.8px;text-transform:uppercase;margin-bottom:22px;}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;background:var(--wf);border:1px solid var(--border);padding:5px 12px;border-radius:100px;font-size:13px;font-family:var(--body);color:var(--wm);margin-bottom:22px;}
 .eyebrow .dot{width:5px;height:5px;background:var(--green);border-radius:50%;box-shadow:0 0 5px var(--green);}
-h1{font-size:clamp(34px,6vw,62px);font-weight:700;letter-spacing:-2.5px;line-height:1.03;margin-bottom:20px;}
-h1 em{font-style:normal;color:rgba(240,240,240,.25);}
+h1{font-family:var(--display);font-size:clamp(34px,6vw,58px);font-weight:700;letter-spacing:-1.6px;line-height:1.05;margin-bottom:20px;}
+h1 em{font-style:normal;color:#0F747B;}
 .hero-sub{font-size:15px;color:var(--wd);font-weight:300;max-width:500px;line-height:1.85;}
 
 /* SECTION LABEL */
-.slabel{font-size:9px;color:var(--wm);text-transform:uppercase;letter-spacing:1.8px;font-weight:700;margin-bottom:20px;font-family:'DM Mono',monospace;}
+.slabel{font-size:13px;color:var(--wm);font-weight:700;margin-bottom:20px;font-family:var(--body);}
 
 /* FEATURE GRID */
 .feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:52px;}
@@ -51,84 +49,76 @@ h1 em{font-style:normal;color:rgba(240,240,240,.25);}
 .feat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r-xl);padding:22px 20px;transition:all .2s;animation:fadeUp .5s ease both;}
 .feat-card:hover{border-color:var(--border-l);background:var(--card-h);transform:translateY(-2px);}
 .feat-icon{font-size:22px;margin-bottom:13px;display:block;}
-.feat-title{font-size:13px;font-weight:700;margin-bottom:6px;letter-spacing:-.2px;}
-.feat-desc{font-size:11.5px;color:var(--wm);line-height:1.7;}
+.feat-title{font-size:14px;font-weight:700;margin-bottom:6px;letter-spacing:-.2px;}
+.feat-desc{font-size:13px;color:var(--wm);line-height:1.7;}
 
 /* TOOLS ROW */
-.tools-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:52px;animation:fadeUp .5s .1s ease both;}
+.tools-row{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:52px;animation:fadeUp .5s .1s ease both;}
 @media(max-width:520px){.tools-row{grid-template-columns:1fr;}}
 .tool-block{background:var(--card);border:1px solid var(--border);border-radius:var(--r-xl);padding:20px 18px 18px;position:relative;overflow:hidden;}
 .tool-block::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 0%,rgba(255,255,255,.025),transparent 60%);pointer-events:none;}
-.tool-name{font-size:13px;font-weight:700;margin-bottom:10px;}
-.tool-sub{font-size:11px;color:var(--wm);line-height:1.6;margin-bottom:14px;}
+.tool-name{font-size:14px;font-weight:700;margin-bottom:10px;}
+.tool-sub{font-size:13px;color:var(--wm);line-height:1.6;margin-bottom:14px;}
 .tool-list{list-style:none;display:flex;flex-direction:column;gap:4px;}
-.tool-list li{font-size:10.5px;color:var(--wd);font-family:'DM Mono',monospace;letter-spacing:.2px;}
+.tool-list li{font-size:13px;color:var(--wd);font-family:var(--body);letter-spacing:.2px;}
 .tool-list li::before{content:'→ ';color:var(--border-l);}
 
 /* PLATFORM NOTE */
 .platform-note{background:rgba(34,197,94,.04);border:1px solid rgba(34,197,94,.14);border-radius:var(--r-xl);padding:28px;margin-bottom:52px;animation:fadeUp .5s .1s ease both;}
-.pn-badge{display:inline-flex;align-items:center;gap:7px;background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.18);border-radius:100px;padding:5px 13px;font-size:10px;font-family:'DM Mono',monospace;color:#4ade80;letter-spacing:.6px;text-transform:uppercase;margin-bottom:14px;}
-.pn-badge .dot{width:5px;height:5px;background:#4ade80;border-radius:50%;box-shadow:0 0 5px #4ade80;}
+.pn-badge{display:inline-flex;align-items:center;gap:7px;background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.18);border-radius:100px;padding:5px 13px;font-size:13px;font-family:var(--body);color:#0A6B45;margin-bottom:14px;}
+.pn-badge .dot{width:5px;height:5px;background:#0A6B45;border-radius:50%;box-shadow:0 0 5px #0A6B45;}
 .pn-title{font-size:16px;font-weight:700;margin-bottom:10px;letter-spacing:-.3px;}
-.pn-body{font-size:12.5px;color:var(--wd);line-height:1.85;font-weight:300;margin-bottom:14px;}
+.pn-body{font-size:14px;color:var(--wd);line-height:1.85;font-weight:300;margin-bottom:14px;}
 .pn-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
 @media(max-width:520px){.pn-grid{grid-template-columns:1fr;}}
-.pn-item{background:rgba(0,0,0,.2);border:1px solid rgba(34,197,94,.08);border-radius:var(--r-lg);padding:14px 15px;display:flex;align-items:flex-start;gap:11px;}
+.pn-item{background:rgba(255,255,255,.75);border:1px solid rgba(34,197,94,.08);border-radius:var(--r-lg);padding:14px 15px;display:flex;align-items:flex-start;gap:11px;}
 .pn-ic{font-size:15px;flex-shrink:0;margin-top:1px;}
-.pn-t{font-size:11.5px;font-weight:700;color:#4ade80;margin-bottom:3px;}
-.pn-d{font-size:10.5px;color:var(--wm);line-height:1.6;font-family:'DM Mono',monospace;}
+.pn-t{font-size:13px;font-weight:700;color:#0A6B45;margin-bottom:3px;}
+.pn-d{font-size:13px;color:var(--wm);line-height:1.6;font-family:var(--body);}
 
 /* COMPARISON TABLE */
 .compare-wrap{margin-bottom:52px;animation:fadeUp .5s .1s ease both;}
 .ctable{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--border);border-radius:var(--r-xl);overflow:hidden;}
-.ctable th{font-size:10px;font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:1.2px;color:var(--wm);padding:14px 18px;text-align:left;border-bottom:1px solid var(--border);background:rgba(0,0,0,.2);}
+.ctable th{font-size:13px;font-family:var(--body);color:var(--wm);padding:14px 18px;text-align:left;border-bottom:1px solid var(--border);background:rgba(255,255,255,.75);}
 .ctable th:not(:first-child){text-align:center;}
-.ctable td{font-size:12.5px;color:var(--wd);padding:13px 18px;border-bottom:1px solid var(--border);}
+.ctable td{font-size:14px;color:var(--wd);padding:13px 18px;border-bottom:1px solid var(--border);}
 .ctable tr:last-child td{border-bottom:none;}
-.ctable td:not(:first-child){text-align:center;font-family:'DM Mono',monospace;font-size:11px;}
-.yes{color:#4ade80;}.no{color:rgba(240,68,68,.6);}
+.ctable td:not(:first-child){text-align:center;font-family:var(--body);font-size:13px;}
+.yes{color:#0A6B45;}.no{color:rgba(240,68,68,.6);}
 .hl td{background:rgba(34,197,94,.025);}
-.th-us{color:#4ade80 !important;}
+.th-us{color:#0A6B45 !important;}
 
 /* CTA */
 .cta{text-align:center;padding:0 0 4px;animation:fadeUp .5s .1s ease both;}
 .cta-h{font-size:clamp(22px,4vw,34px);font-weight:700;letter-spacing:-1px;margin-bottom:10px;}
-.cta-s{font-size:13px;color:var(--wm);margin-bottom:28px;}
-.cta-btn{display:inline-flex;align-items:center;gap:8px;background:var(--white);color:var(--black);padding:13px 28px;border-radius:var(--r-lg);font-size:13px;font-weight:700;text-decoration:none;transition:all .18s;}
-.cta-btn:hover{background:#e0e0e0;transform:translateY(-1px);}
+.cta-s{font-size:14px;color:var(--wm);margin-bottom:28px;}
+.cta-btn{display:inline-flex;align-items:center;gap:8px;background:var(--teal);color:#fff;padding:13px 28px;border-radius:var(--r-lg);font-size:14px;font-weight:700;text-decoration:none;transition:all .18s;}
+.cta-btn:hover{color:#fff;background:#0A5B61;transform:translateY(-1px);}
 
 /* DIVIDER */
 .divider{height:1px;background:var(--border);margin:52px 0;}
 
 /* FOOTER */
 .footer{text-align:center;margin-top:52px;}
-.priv{display:inline-flex;align-items:center;gap:7px;background:var(--card);border:1px solid var(--border);border-radius:100px;padding:8px 16px;font-size:11px;color:var(--wm);}
-.pdot{width:5px;height:5px;background:#4ade80;border-radius:50%;box-shadow:0 0 5px #4ade80;flex-shrink:0;}
+.priv{display:inline-flex;align-items:center;gap:7px;background:var(--card);border:1px solid var(--border);border-radius:100px;padding:8px 16px;font-size:13px;color:var(--wm);}
+.pdot{width:5px;height:5px;background:#0A6B45;border-radius:50%;box-shadow:0 0 5px #0A6B45;flex-shrink:0;}
 
 @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
 ::-webkit-scrollbar{width:4px;}
 ::-webkit-scrollbar-thumb{background:var(--border-l);border-radius:100px;}
+@media(max-width:560px){table,.cmp-table{display:block;max-width:100%;overflow-x:auto}}
 </style>
 </head>
 <body>
-<div class="sgrid"></div>
+<header class="bar"><a class="brand" href="/"><img src="assets/icon-96.png" alt="">EassyOffice</a>
+  <nav aria-label="Main"><a href="edit-pdf.html">Edit PDF</a><a href="pdf-tools.html">PDF tools</a><a href="features.html" aria-current="page">Why us</a></nav></header>
 <div class="wrap">
 
-  <!-- NAV -->
-  <nav class="nav">
-    <div class="nav-brand">
-      <span class="nav-wordmark">EassyOffice</span>
-    </div>
-    <div class="nav-links">
-      <a href="index.html" class="nav-link">↗ Tools</a>
-      <a href="features.html" class="nav-link active">Why Us</a>
-    </div>
-  </nav>
+
 
   <!-- HERO -->
   <div class="hero">
-    <div class="eyebrow"><span class="dot"></span>Why EassyOffice</div>
-    <h1>PDF tools built for<br><em>people, not servers.</em></h1>
+        <h1>PDF tools built for people, not servers</h1>
     <p class="hero-sub">No accounts. No uploads. No fine print. Just fast, private PDF processing — entirely in your browser, completely free.</p>
   </div>
 
@@ -171,6 +161,16 @@ h1 em{font-style:normal;color:rgba(240,240,240,.25);}
   <div class="slabel">What's Included</div>
   <div class="tools-row">
     <div class="tool-block">
+      <div class="tool-name">✏️ PDF Edit</div>
+      <div class="tool-sub">Change what is inside a PDF, with the original beside you to compare.</div>
+      <ul class="tool-list">
+        <li>Change or delete any text line</li>
+        <li>Replace, move and resize pictures</li>
+        <li>Recolour text, shapes and lines</li>
+        <li>Original and edit side by side</li>
+      </ul>
+    </div>
+    <div class="tool-block">
       <div class="tool-name">🔗 PDF Merge</div>
       <div class="tool-sub">Combine multiple PDFs into a single document in any order you choose.</div>
       <ul class="tool-list">
@@ -209,14 +209,14 @@ h1 em{font-style:normal;color:rgba(240,240,240,.25);}
   <div class="platform-note">
     <div class="pn-badge"><span class="dot"></span>Privacy First</div>
     <div class="pn-title">100% client-side — no servers involved</div>
-    <p class="pn-body">When you drop a file onto EassyOffice, it is read directly from your local filesystem into memory. Processing is performed using <strong>pdf-lib</strong> — a pure-JavaScript PDF library that runs entirely inside your browser tab. The finished file is handed straight back as a download. No bytes travel over the network at any point.</p>
+    <p class="pn-body">When you drop a file onto EassyOffice, it is read directly from your local filesystem into memory. Processing is performed using <strong>pdf-lib</strong>, <strong>qpdf</strong> and <strong>PDFium</strong>, open-source PDF engines that run entirely inside your browser tab. The finished file is handed straight back as a download. No bytes travel over the network at any point.</p>
     <p class="pn-body" style="margin-bottom:20px;">This architecture makes EassyOffice well-suited for confidential documents — legal contracts, medical records, financial reports — where uploading to a third-party server is simply not an option.</p>
     <div class="pn-grid">
       <div class="pn-item">
         <span class="pn-ic">🧠</span>
         <div>
           <div class="pn-t">In-browser processing</div>
-          <div class="pn-d">pdf-lib runs in JavaScript — no server, no plugin, no extension needed.</div>
+          <div class="pn-d">The PDF engines run in your browser: no server, no plugin, no extension needed.</div>
         </div>
       </div>
       <div class="pn-item">
@@ -300,7 +300,7 @@ h1 em{font-style:normal;color:rgba(240,240,240,.25);}
   <div class="cta">
     <div class="cta-h">Ready to try it?</div>
     <p class="cta-s">Open a PDF right now — no sign-up, no wait, no upload.</p>
-    <a class="cta-btn" href="index.html">Go to PDF Tools →</a>
+    <a class="cta-btn" href="pdf-tools.html">Open PDF tools</a>
   </div>
 
   <!-- FOOTER -->

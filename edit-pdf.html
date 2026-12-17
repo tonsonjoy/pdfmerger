@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edit PDF text and images free in your browser | EassyOffice</title>
+<meta name="description" content="Edit PDF text, replace images, change colours and add new content with the original beside you. Free, and the file never leaves your device.">
+<link rel="canonical" href="https://eassyoffice.com/edit-pdf.html">
+<link rel="icon" href="assets/icon-96.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/editor.css">
+</head>
+<body>
+<header class="bar"><a class="brand" href="/"><img src="assets/icon-96.png" alt="">EassyOffice</a>
+  <nav aria-label="Main"><a href="/">Home</a><a href="edit-pdf.html" aria-current="page">Edit PDF</a><a href="pdf-tools.html">PDF tools</a></nav></header>
+
+<main>
+  <section id="start">
+    <h1>Edit a PDF with the original beside you</h1>
+    <p>Change text, swap pictures, recolour shapes and add new content.<br>The file stays on your device.</p>
+    <label class="drop" id="drop"><input type="file" id="file" accept=".pdf,application/pdf"><strong>Choose a PDF</strong><span>or drop it here</span></label>
+    <p id="startmsg" role="alert"></p>
+  </section>
+
+  <section id="app" hidden>
+    <div class="tools" role="toolbar" aria-label="Editing tools">
+      <button id="addText">Add text</button><button id="addImg">Add picture</button><button id="addBox">Add box</button>
+      <span class="gap"></span>
+      <button id="undo" disabled>Undo</button><button id="redo" disabled>Redo</button>
+      <span class="push"></span>
+      <button id="open">Open another</button><button id="save" class="main">Download PDF</button>
+    </div>
+
+    <div class="props" id="props">
+      <p id="hint">Click any text, picture or shape on the right to change it. Drag to move it.</p>
+      <div id="pText" hidden>
+        <input id="txt" type="text" dir="auto" aria-label="Text">
+        <select id="font" aria-label="Font"><option value="orig">Original font</option><option value="sans">Sans (Helvetica)</option><option value="serif">Serif (Times)</option><option value="mono">Mono (Courier)</option></select>
+        <label>Size <input id="size" type="number" min="2" max="400" step="0.5"></label>
+        <button id="bold" aria-pressed="false" aria-label="Bold"><b>B</b></button><button id="ital" aria-pressed="false" aria-label="Italic"><i>I</i></button>
+        <label>Colour <input id="tcol" type="color"></label>
+      </div>
+      <div id="pPic" hidden><button id="replace" class="main">Replace picture</button></div>
+      <div id="pShape" hidden><label id="fillL">Fill <input id="fill" type="color"></label><label id="lineL">Line <input id="line" type="color"></label><button id="toPic">Replace with picture</button></div>
+      <button id="del" hidden>Delete</button>
+    </div>
+    <p id="msg" role="status"></p>
+
+    <div class="switch" role="group" aria-label="Show"><button data-v="orig" aria-pressed="false">Original</button><button data-v="edit" aria-pressed="true">Editing</button></div>
+    <div class="panes" id="panes" data-show="edit">
+      <section class="pane" aria-label="Original"><h2>Original</h2><div class="scroll" id="so"><div class="sheet"><canvas id="co"></canvas></div></div></section>
+      <section class="pane" aria-label="Editing"><h2>Editing</h2><div class="scroll" id="se"><div class="sheet" id="stage" tabindex="0" role="application" aria-label="Page being edited. Press right or left arrow to step through items, Enter to edit text, Delete to remove."><canvas id="ce"></canvas><div id="hov" hidden></div><div id="sel" hidden><canvas id="ghost"></canvas><span id="grip"></span></div></div></div></section>
+    </div>
+    <div class="pager"><button id="prev" aria-label="Previous page">Previous</button><label>Page <input id="pg" type="number" min="1" value="1"> of <span id="np">1</span></label><button id="next" aria-label="Next page">Next</button><span class="gap"></span><button id="zo" aria-label="Zoom out">−</button><output id="zv">100%</output><button id="zi" aria-label="Zoom in">+</button></div>
+  </section>
+</main>
+<input type="file" id="pic" accept="image/*" hidden>
+<dialog id="pw"><form><h2 id="pwT"></h2><p id="pwN"></p><p id="pwE" role="alert" hidden>That password did not work. Try again.</p><input type="password" id="pwI" aria-label="PDF password" autocomplete="off" required><div><button type="button" id="pwC">Cancel</button><button class="main">Open PDF</button></div></form></dialog>
+<script type="module" src="assets/editor.js"></script>
+</body>
+</html>
