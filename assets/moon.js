@@ -1,8 +1,8 @@
 /* The runaway moon: a small ray-mapped sphere that dodges the pointer.
    It draws only while visible, and stops completely when the tab is hidden. */
 (()=>{
-const $=id=>document.getElementById(id),sky=$('sky'),moon=$('moon'),bubble=$('bubble'),won=$('won'),desk=$('desk'),eyes=$('eyes'),mouth=$('mouth');
-const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,R=56,TIRED=10;
+const $=id=>document.getElementById(id),sky=$('sky'),moon=$('moon'),bubble=$('bubble'),won=$('won'),eyes=$('eyes'),mouth=$('mouth');
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,R=innerWidth>860?56:44,TIRED=10;
 const dodge=['Too slow!','Nope!','Nice try, mouse.','I do this for a living.','So close!','Is that your fastest?','Wrong orbit!','Even the printer is quicker.','Phew… puff…','OK, I need a rest.'];
 const ends=[['You caught the moon!','Please return it before 6 pm. The tides have a meeting.'],['Moon acquired.','It has been filed under M, between “Meeting” and “More meetings”.'],['Caught!','HR says you still have to finish the spreadsheet.'],['Well done, astronaut.','One small click for you, one giant break from work.']];
 
@@ -31,10 +31,12 @@ function ball(turn){
 /* ---- movement ---- */
 let W=0,H=0,x=0,y=0,tx=0,ty=0,vx=0,vy=0,turn=0,n=0,caught=false,last=0,hop=0,seen=false,raf=0,ptr=null,frame=0;
 const size=()=>{W=sky.clientWidth;H=sky.clientHeight;};
-function home(){size();tx=W*.66-R;ty=H*.22-R+20;}
-const clampT=()=>{tx=Math.min(W-R*2-8,Math.max(8,tx));ty=Math.min(H-R*2-30,Math.max(46,ty));};
+function home(){size();tx=W*(W>860?.74:.7)-R;ty=H*.2-R+20;clampT();}
+/* the moon keeps to the wall, so it never covers the headline or the desk */
+const left=()=>W>860?W*.42:8,low=()=>Math.max(70,H*.5-R*2);
+const clampT=()=>{tx=Math.min(W-R*2-8,Math.max(left(),tx));ty=Math.min(low(),Math.max(46,ty));};
 function flee(px,py){ // jump to the freest of a few random spots
-  let best=-1;for(let i=0;i<14;i++){const a=8+Math.random()*(W-R*2-16),b=46+Math.random()*(H-R*2-76),d=Math.min(Math.hypot(a+R-px,b+R-py),W*.55)-Math.abs(Math.hypot(a-x,b-y)-W*.4)*.4;if(d>best||i===0){best=d;tx=a;ty=b;}}
+  let best=-1;for(let i=0;i<14;i++){const l=left(),a=l+Math.random()*(W-R*2-8-l),b=46+Math.random()*(low()-46),d=Math.min(Math.hypot(a+R-px,b+R-py),W*.55)-Math.abs(Math.hypot(a-x,b-y)-W*.4)*.4;if(d>best||i===0){best=d;tx=a;ty=b;}}
   clampT();
 }
 function run(px,py){
@@ -45,7 +47,7 @@ function run(px,py){
   if(calm){x=tx;y=ty;draw();}
 }
 function win(){
-  caught=true;bubble.hidden=true;mouth.setAttribute('d','M36 58Q50 78 64 58');tx=W/2-R;ty=H-R*2-60;
+  caught=true;bubble.hidden=true;mouth.setAttribute('d','M36 58Q50 78 64 58');tx=(left()+W)/2-R;ty=low()+20;
   const[a,b]=ends[Math.random()*ends.length|0],box=document.createElement('div'),s=document.createElement('strong'),p=document.createElement('p'),again=document.createElement('button');
   s.textContent=a;p.textContent=b;again.textContent='Let it go again';again.onclick=reset;box.append(s,p,again);won.replaceChildren(box);
   if(calm){x=tx;y=ty;draw();return;}
@@ -69,11 +71,11 @@ const loop=()=>{if(seen&&!document.hidden&&!calm&&!raf)raf=requestAnimationFrame
 
 const at=e=>{const r=sky.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top];};
 sky.addEventListener('pointermove',e=>{
-  ptr=at(e);if(!calm){desk.style.setProperty('--rx',(ptr[0]/W-.5).toFixed(3));desk.style.setProperty('--ry',(ptr[1]/H-.5).toFixed(3));}
+  ptr=at(e);
   if(e.pointerType!=='touch'&&Math.hypot(ptr[0]-x-R,ptr[1]-y-R)<R+46)run(...ptr);});
-sky.addEventListener('pointerleave',()=>{ptr=null;desk.style.setProperty('--rx',0);desk.style.setProperty('--ry',0);});
+sky.addEventListener('pointerleave',()=>{ptr=null;});
 moon.addEventListener('click',e=>{if(caught)return;if(n>=TIRED)win();else run(...(e.detail?at(e):[x+R,y+R]));}); // taps and keyboard work too
-addEventListener('resize',()=>{size();if(!caught)clampT();else{tx=W/2-R;ty=H-R*2-60;}if(calm){x=tx;y=ty;draw();}});
+addEventListener('resize',()=>{size();if(!caught)clampT();else{tx=(left()+W)/2-R;ty=low()+20;}if(calm){x=tx;y=ty;draw();}});
 home();x=tx;y=ty;ball(0);draw();
 new IntersectionObserver(([e])=>{seen=e.isIntersecting;last=performance.now();loop();}).observe(sky);
 document.addEventListener('visibilitychange',()=>{last=performance.now();loop();});

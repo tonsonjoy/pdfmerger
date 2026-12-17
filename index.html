@@ -13,26 +13,19 @@
 <link rel="stylesheet" href="assets/site.css">
 <link rel="stylesheet" href="assets/home.css">
 </head>
-<body>
+<body class="home">
 <header class="bar"><a class="brand" href="/"><img src="assets/icon-96.png" alt="">EassyOffice</a>
   <nav aria-label="Main"><a href="edit-pdf.html">Edit PDF</a><a href="pdf-tools.html">PDF tools</a><a href="features.html">Why us</a></nav></header>
 <main>
   <section class="hero">
     <div class="say">
       <h1>Get the paperwork done, then catch the moon.</h1>
-      <p>Edit, merge, split and compress PDFs in your browser. Free, with no account, and your PDF files stay on your device.</p>
+      <p>Pick a tool up from the desk. PDFs are edited in your browser and never leave your device.</p>
       <a class="cta" href="edit-pdf.html">Edit a PDF</a>
     </div>
-    <div class="sky" id="sky">
-      <i class="cloud c1"></i><i class="cloud c2"></i><i class="cloud c3"></i>
-      <div class="world" aria-hidden="true"><div class="desk" id="desk">
-        <div class="top"></div>
-        <div class="page p1"></div><div class="page p2"></div>
-        <div class="page p3"><b></b><s></s><s></s><s class="sh"></s>
-          <div class="chart"><span style="--h:34px;--x:0"><i></i><i></i><i></i></span><span style="--h:58px;--x:1"><i></i><i></i><i></i></span><span style="--h:44px;--x:2"><i></i><i></i><i></i></span><span style="--h:84px;--x:3" class="hi"><i></i><i></i><i></i></span></div></div>
-        <div class="page fly"><b></b><s></s><s></s><s class="sh"></s></div>
-        <div class="pencil"><i></i><i></i></div>
-      </div></div>
+    <div class="room" id="sky">
+      <canvas id="view" aria-hidden="true"></canvas>
+      <div id="tags"><a data-tool="pdf" href="pdf-tools.html">Merge, split, compress</a><a data-tool="edit" href="edit-pdf.html">Edit PDF</a><a data-tool="renew" href="renewals.html">Renewals</a><a data-tool="tasks" href="daily-tasks.html">Daily tasks</a><a data-tool="budget" href="family-budget.html">Family Budget</a></div>
       <button id="moon" aria-label="Catch the moon"><canvas id="ball" width="220" height="220"></canvas>
         <svg viewBox="0 0 100 100" aria-hidden="true"><g id="eyes"><ellipse cx="37" cy="46" rx="4.6" ry="6.4"/><ellipse cx="63" cy="46" rx="4.6" ry="6.4"/><circle cx="38.6" cy="43.6" r="1.6" fill="#fff"/><circle cx="64.6" cy="43.6" r="1.6" fill="#fff"/></g><path id="mouth" d="M40 62Q50 70 60 62"/></svg>
       </button>
@@ -63,5 +56,6 @@
 </main>
 <footer><p>© 2026 EassyOffice. Questions? <a href="mailto:mediafarmingspace@gmail.com">mediafarmingspace@gmail.com</a></p></footer>
 <script src="assets/moon.js" defer></script>
+<script src="assets/office3d.js" type="module" async></script>
 </body>
 </html>
