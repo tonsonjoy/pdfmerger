@@ -84,7 +84,7 @@ const tell=()=>{const d=new Date(),s=d.getSeconds(),m=d.getMinutes()+s/60,h=d.ge
 /* ---------- framing: the headline keeps the left side on wide screens ---------- */
 const anchor={edit:[0,3.5,0],pdf:[0,1.35,-.4],renew:[0,1.8,0],tasks:[-.1,0,1.1],budget:[-.1,0,.95]},below={tasks:1,budget:1},look=new Vector3(),v=new Vector3();let W=0,H=0,wide=true,dist=22;
 function size(){
-  W=room.clientWidth;H=room.clientHeight;wide=W>860;gl.setPixelRatio(Math.min(devicePixelRatio||1,W>1500?1.5:2));gl.setSize(W,H,false);cam.aspect=W/H;
+  W=room.clientWidth;H=room.clientHeight;wide=W>1000;gl.setPixelRatio(Math.min(devicePixelRatio||1,W>1500?1.5:2));gl.setSize(W,H,false);cam.aspect=W/H;
   const t=Math.tan(cam.fov*Math.PI/360),need=wide?11.8/(W/H*.62):11.6/(W/H);dist=Math.max(need,wide?8.9:8.4)/(2*t)+1.6;
   if(wide)cam.setViewOffset(W,H,-W*.185,-H*.045,W,H);else cam.clearViewOffset();cam.updateProjectionMatrix();dirty=true;
 }

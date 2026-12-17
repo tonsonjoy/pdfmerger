@@ -20,7 +20,7 @@ function cardAt(a,b){const w=card.offsetWidth||320,h=card.offsetHeight||tall||(s
 const hit=(a,r)=>Math.max(0,Math.min(a[0]+a[2],r.right)-Math.max(a[0],r.left))*Math.max(0,Math.min(a[1]+a[3],r.bottom)-Math.max(a[1],r.top));
 /* stop where the cup and its card cover the least text and the fewest buttons */
 function spot(stop){
-  const busy=[...D.querySelectorAll('h1,h2,.say p,.cta,#tags a,.bar nav,.brand,.pdf li a,.side p,.why p,.story .txt')].map(n=>{const r=n.getBoundingClientRect(),k=n.matches('h1,.cta,.bar nav')?5:1;return{left:r.left,right:r.right,top:r.top,bottom:r.bottom,k};}).filter(r=>r.bottom>0&&r.top<H);
+  const busy=[...D.querySelectorAll('h1,h2,.say p,.cta,#tags a,.bar nav a,.brand,.pdf li a,.side p,.why p,.story .txt')].map(n=>{const r=n.getBoundingClientRect(),k=n.matches('h1,.cta,.bar nav a')?5:1;return{left:r.left,right:r.right,top:r.top,bottom:r.bottom,k};}).filter(r=>r.bottom>0&&r.top<H);
   let best=null,cost=1e9;
   for(let i=0;i<60;i++){const a=12+Math.random()*(W-S-24),b=64+Math.random()*(H-S*1.1-84);let q=Math.max(0,W*.35-Math.hypot(a-x,b-y))*(stop?8:60);
     const me=[a,b,S,S];for(const r of busy)q+=hit(me,r)*2*r.k;
@@ -66,7 +66,7 @@ D.addEventListener('visibilitychange',()=>{last=performance.now();if(mode==='wal
 function begin(){size();cup.hidden=false;say.hidden=true;size();
   if(store()==='1')return park();
   if(calm){mode='park';x=W-S-14;y=H-S-14;put();cup.setAttribute('aria-label','Show today’s business news');return;}
-  const r=room.getBoundingClientRect(),c=window.cupHome||[r.width*(W>860?.55:.22),r.height*.62];x=r.left+c[0]-S*.4;y=Math.min(r.top+c[1]-S*.86,H-S-8);x=Math.min(W-S-8,Math.max(8,x));y=Math.max(60,y);put();talk('Coffee and news?');put();
+  const r=room.getBoundingClientRect(),c=window.cupHome||[r.width*(W>1000?.55:.22),r.height*.62];x=r.left+c[0]-S*.4;y=Math.min(r.top+c[1]-S*.86,H-S-8);x=Math.min(W-S-8,Math.max(8,x));y=Math.max(60,y);put();talk('Coffee and news?');put();
   timer=setTimeout(wander,2800);}
 addEventListener('load',()=>setTimeout(begin,900));
 })();

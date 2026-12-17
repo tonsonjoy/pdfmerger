@@ -39,7 +39,7 @@ def page(title, desc, path, body, extra=''):
 </head>
 <body>
 <header class="bar"><a class="brand" href="/"><img src="../assets/icon-96.png" alt="">EassyOffice</a>
-  <nav aria-label="Main"><a href="../edit-pdf.html">Edit PDF</a><a href="../pdf-tools.html">PDF tools</a><a href="./"{' aria-current="page"' if not path else ''}>News</a></nav></header>
+  <nav aria-label="Main"><span class="work"><a href="../renewals.html">Renewals</a><a href="../daily-tasks.html">Daily tasks</a><a href="../family-budget.html">Family Budget</a></span><span class="rest"><a href="../edit-pdf.html">Edit PDF</a><a href="../pdf-tools.html">PDF tools</a><a href="./"{' aria-current="page"' if not path else ''}>News</a><a href="../features.html">Why us</a></span></nav></header>
 <main>
 {body}
 </main>
@@ -78,7 +78,7 @@ lst = '<h1 class="top">Business news, one coffee long</h1>\n' + '\n'.join(f'<sec
 day, items = days[0]
 sec = f'''<!-- news:start (written by news/build.py) -->
   <section class="news" id="news">
-    <div class="newshead"><h2>Business news, one coffee long</h2><p><time datetime="{day}">{long(day)}</time></p><a href="news/">All news</a></div>
+    <div class="newshead"><h2>Business news, one coffee long</h2><p><time datetime="{day}">{long(day)}</time></p><a class="cta" href="news/">See all news</a></div>
     <div class="stories">{''.join(card(s, 'news/', cls=' first' if i == 0 else '', tab=True) for i, s in enumerate(items))}</div>
   </section>
   <!-- news:end -->'''

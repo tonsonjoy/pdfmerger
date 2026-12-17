@@ -14,8 +14,9 @@ button,input,select{font:inherit;color:inherit}
 .bar{display:flex;align-items:center;gap:24px;padding:16px var(--side)}
 .brand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:700;font-size:20px;letter-spacing:-.4px;text-decoration:none;color:var(--ink)}
 .brand img{width:36px;height:36px;display:block}
-.bar nav{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
+.bar nav{flex:1;display:flex;gap:4px;min-width:0}.bar nav span{display:flex;gap:4px}.bar .rest{margin-left:auto}
 .bar nav a{color:var(--ink-2);text-decoration:none;font-weight:500;font-size:15px;padding:8px 12px;border-radius:8px}
 .bar nav a:hover{background:#fff;color:var(--ink)}
 .bar nav a[aria-current]{color:var(--ink);background:#fff}
-@media(max-width:560px){.bar{padding:12px var(--side);gap:8px}.bar nav{flex-wrap:nowrap;gap:0}.bar nav a{padding:8px 6px;font-size:14px;white-space:nowrap}.brand{font-size:17px}.brand img{width:30px;height:30px}}
+.bar nav a{white-space:nowrap}
+@media(max-width:1000px){.bar{flex-wrap:wrap;gap:8px;padding-block:12px}.bar nav{flex:0 0 100%;overflow-x:auto;scrollbar-width:none;margin:0 -8px}.bar nav::-webkit-scrollbar{display:none}.bar .rest{margin-left:0}.bar nav a{padding:8px 10px}}
