@@ -1,5 +1,5 @@
 main{padding:40px var(--side) 64px}
-h1{font-family:var(--display);font-weight:700;font-size:clamp(38px,5vw,84px);line-height:1.02;letter-spacing:-2px;text-wrap:balance}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(38px,5vw,84px);line-height:1.02;letter-spacing:-1px;text-wrap:balance}
 .top p{font-size:clamp(18px,1.5vw,22px);color:var(--ink-2);max-width:60ch;margin-top:18px}
 h2{font-family:var(--display);font-weight:700;font-size:28px;line-height:1.15;letter-spacing:-.6px}
 .tools{display:grid;grid-template-columns:1fr 1fr;gap:48px 32px;padding:48px 0 72px}

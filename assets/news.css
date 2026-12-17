@@ -1,7 +1,7 @@
 @import 'stories.css';
 main{padding:24px var(--side) 56px}
 article{max-width:760px;margin:0 auto}
-h1{font-family:var(--display);font-weight:700;font-size:clamp(34px,4.4vw,56px);line-height:1.06;letter-spacing:-1.4px;text-wrap:balance}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(34px,4.4vw,56px);line-height:1.06;letter-spacing:-.7px;text-wrap:balance}
 .top{margin-bottom:8px}
 .lead{font-size:21px;line-height:1.45;color:var(--ink-2);margin-top:16px}.date{color:var(--ink-2);margin-top:12px}
 .pic{width:100%;height:auto;border-radius:18px;display:block;margin:24px 0 28px}
