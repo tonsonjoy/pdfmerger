@@ -1,0 +1,21 @@
+[
+ {"slug":"ecb-raises-rates-to-2-75-percent","art":"banking","alt":"Drawing of a bank building with white columns next to a stack of gold coins",
+  "title":"ECB raises interest rates for the third time since June",
+  "summary":"The euro area's deposit rate goes to 2.75% from 23 December as stubborn energy costs keep inflation high.",
+  "body":["The European Central Bank lifted its three main interest rates by a quarter of a percentage point on Thursday. The deposit rate, which banks earn on money parked at the ECB, rises from 2.50% to 2.75%, its highest level since March 2025. The main refinancing rate goes to 2.90% and the marginal lending rate to 3.15%. The new rates apply from 23 December.",
+   "It is the third increase since June, after a year of cuts that ran from June 2024 to June 2025.",
+   "The bank says the energy shock that began in March has proved more persistent in recent months. It wants to stop higher energy bills spreading into other prices and to keep people's expectations of future inflation in check.",
+   "Its staff now see inflation at 3.1% in both 2026 and 2027, up from 2.5% for 2027 in September, easing to 2.0% in 2029. Growth is forecast at 1.1% this year and 1.4% next year. Inflation in the euro area was 3.7% in November, down from 4.0% in October.",
+   "The ECB did not commit to further moves. Its next decision is due on 4 February 2027."],
+  "matters":"If your company has a euro loan or overdraft on a variable rate, check when the new rate reaches your repayments.",
+  "sources":[["European Central Bank","https://www.ecb.europa.eu/press/pr/date/2026/html/ecb.mp261217~97b834c192.en.html"],["StockAnalysis","https://stockanalysis.com/news/ecb-raises-rates-december-2026/"]]},
+ {"slug":"micron-sales-jump-on-ai-memory-demand","art":"chips","alt":"Drawing of a computer chip with gold pins on a green circuit board",
+  "title":"Micron's sales jump more than fourfold on demand for AI memory",
+  "summary":"The US memory maker took in $63.6 billion in three months and expects more next quarter, as chip prices keep rising.",
+  "body":["Micron, the American maker of memory chips, reported revenue of $63.6 billion for the three months to 3 December. A year earlier the figure was $13.6 billion, so sales rose by 366%. Analysts had expected about $62.2 billion.",
+   "The company kept about 87% of revenue as gross profit and made a net profit of $47.2 billion. It expects another record next quarter, with revenue of around $68 billion.",
+   "Demand from artificial intelligence data centres is the main driver. Micron says it has already sold all of its 2027 supply of high-bandwidth memory, the type used in AI systems. Its finance chief said prices for DRAM, the working memory in computers, rose about 10% from the previous quarter, and prices for NAND storage chips rose by a little over 20%.",
+   "There were notes of caution. The chief executive said export licences, rules and financing for data centres, and weak consumer markets have weighed on the demand outlook, though he still expects supply to stay tight through 2028. The shares fell 4.3% in after-hours trading, having risen 7.6% during the day."],
+  "matters":"Memory chip prices are still climbing, so ask for fresh quotes before you budget for new laptops or servers next year.",
+  "sources":[["Micron press release (SEC filing)","https://www.sec.gov/Archives/edgar/data/723125/000072312526000042/a2027q1ex991-pressrelease.htm"],["StockAnalysis","https://stockanalysis.com/news/mu-q1-fy2027-earnings-beat/"]]}
+]
