@@ -8,6 +8,7 @@ Rules for stories
 - Business news from that day, reported by at least two reliable public sources. Link them. No politics, crime or tragedy for its own sake.
 - Own words only: about 120 to 200 words, plain English, no copied sentences, no quotes. Every fact must be in a linked source.
 - Never copy photos. `art` is one of our own drawings in `news/art`: apps, aviation, banking, cars, chips, cyber, energy, jobs, markets, property, retail, shipping. Use three different ones in a day.
+- Blog stories ("From the failure files" and other business-history pieces) add `"kind":"blog"`. They show under Blog on the news page and "From our blog" on the home page; everything else shows under News.
 - `title` up to 75 characters, `summary` up to 130. `matters` is one practical line for an office, never investment advice.
 - Drawings come from `src/art3d.js`.
 
