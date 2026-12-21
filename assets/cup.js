@@ -51,7 +51,7 @@ function tick(t){raf=0;const dt=Math.min(.04,(t-last)/1000||.016);last=t;if(mode
   if(q>=1){leg=null;next();}else loop();}
 const loop=()=>{if(!raf&&!D.hidden)raf=requestAnimationFrame(tick);};
 
-addEventListener('pointermove',e=>{if(e.pointerType==='touch'||mode==='park')return;const a=e.clientX-x-S*.4,b=e.clientY-y-S*.5,d=Math.hypot(a,b)||1;eyes.setAttribute('transform',`translate(${a/d*3} ${b/d*2.5})`);
+addEventListener('pointermove',e=>{if(e.pointerType==='touch'||mode==='park'||!S)return;const a=e.clientX-x-S*.4,b=e.clientY-y-S*.5,d=Math.hypot(a,b)||1;eyes.setAttribute('transform',`translate(${a/d*3} ${b/d*2.5})`);
   if(mode==='walk'&&d<S*.75){if(!dodged){dodged=true;legs=0;talk(dodge[Math.random()*dodge.length|0]);go(spot(true),true);}}},{passive:true});
 cup.addEventListener('click',e=>{if(mode==='stop')return; // the link opens the story
   e.preventDefault();store('');if(mode==='park'){hold=false;size();if(calm||small())serve();else serve();}else serve();});

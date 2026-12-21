@@ -32,7 +32,7 @@ td strong{display:block;font-weight:600}td small{font-size:14px;color:var(--ink-
 textarea{min-height:270px;margin-top:14px;line-height:1.6;resize:vertical}
 /* login + form */
 .login{max-width:420px;margin:5vh auto;background:#fff;border-radius:16px;padding:28px}.login p{color:var(--ink-2);margin:6px 0 18px}.login label,.f label{display:block;font-weight:500;font-size:15px;margin-bottom:14px}.login .main{width:100%;margin-bottom:10px}.links{display:flex;justify-content:space-between;color:var(--teal-dk);font-size:15px}
-dialog{margin:auto;border:0;border-radius:16px;width:min(620px,calc(100vw - 24px));max-height:calc(100vh - 24px);padding:24px;color:var(--ink);overflow:auto}dialog::backdrop{background:rgba(22,50,74,.45)}
+dialog{margin:auto;border:0;border-radius:16px;width:min(620px,calc(100vw - 24px));max-height:calc(100vh - 24px);padding:24px;color:var(--ink);overflow:auto}dialog::backdrop{background:rgba(30,27,22,.45)}
 .f{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;margin-top:16px}.wide{grid-column:1/-1}.f textarea{min-height:70px;margin:0}.f input,.f select,.f textarea,.login input{margin-top:4px;font-weight:400}.err{color:var(--red);grid-column:1/-1}.dacts{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}.dacts .del{margin-right:auto;color:var(--red)}
 #pu ul{list-style:none;margin:14px 0;max-height:50vh;overflow:auto}#pu li{display:flex;justify-content:space-between;gap:14px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}#pu small{display:block;color:var(--ink-2);font-size:14px}#pu .tag{white-space:nowrap}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:10px;padding:11px 18px;max-width:calc(100vw - 24px)}#toast:empty{display:none}

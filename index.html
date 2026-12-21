@@ -10,7 +10,7 @@
 <meta property="og:type" content="website"><meta property="og:site_name" content="EassyOffice"><meta property="og:title" content="EassyOffice: Free PDF Editor and Office Tools Online"><meta property="og:description" content="Edit, merge, split and compress PDFs free in your browser, with no upload. Also track company renewals, daily tasks and a shared family budget."><meta property="og:url" content="https://eassyoffice.com/"><meta property="og:image" content="https://eassyoffice.com/assets/share-home.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://eassyoffice.com/#site", "name": "EassyOffice", "url": "https://eassyoffice.com/", "publisher": {"@id": "https://eassyoffice.com/#org"}}, {"@type": "Organization", "@id": "https://eassyoffice.com/#org", "name": "EassyOffice", "url": "https://eassyoffice.com/", "logo": "https://eassyoffice.com/assets/icon-512.png", "email": "mediafarmingspace@gmail.com"}]}</script>
 <!-- seo:end -->
-<meta name="theme-color" content="#EEF2F5">
+<meta name="theme-color" content="#EFE9DF">
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml"><link rel="icon" href="assets/icon-96.png" sizes="96x96"><link rel="apple-touch-icon" href="assets/icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -24,13 +24,14 @@
 <main>
   <section class="hero">
     <div class="say">
-      <h1>Get the paperwork done, then take a coffee break.</h1>
-      <p>Free tools to edit, merge and compress PDFs, track renewals and plan your day. Your PDFs never leave your device.</p>
+      <h1>Every office tool, in one drawer.</h1>
+      <p>Pull out a card to edit, merge and compress PDFs, track renewals and plan your day. Free, and your PDFs never leave your device.</p>
       <div class="ctas"><a class="cta" href="edit-pdf.html">Edit a PDF</a><a class="cta" href="pdf-tools.html">Merge or split PDFs</a><a class="cta" href="renewals.html">Track renewals</a><a class="cta" href="daily-tasks.html">Plan daily tasks</a><a class="cta" href="family-budget.html">Open Family Budget</a><a class="cta" href="news/">Read the news</a></div>
     </div>
     <div class="room" id="sky">
-      <canvas id="view" aria-hidden="true"></canvas>
-      <div id="tags"><a data-tool="pdf" href="pdf-tools.html">Merge, split, compress</a><a data-tool="edit" href="edit-pdf.html">Edit PDF</a><a data-tool="renew" href="renewals.html">Renewals</a><a data-tool="tasks" href="daily-tasks.html">Daily tasks</a><a data-tool="budget" href="family-budget.html">Family Budget</a></div>
+      <div id="drawer" role="img" aria-label="A drawer of index cards, one for each EassyOffice tool. Point at a card and it stands up; click to open it."></div>
+      <p id="pick" aria-hidden="true">Point at a card</p>
+      <div id="tags"><a href="edit-pdf.html">Edit PDF</a><a href="merge-pdf.html">Merge</a><a href="split-pdf.html">Split</a><a href="compress-pdf.html">Compress</a><a href="renewals.html">Renewals</a><a href="daily-tasks.html">Daily tasks &amp; notes</a><a href="family-budget.html">Family Budget</a><a href="news/">News</a></div>
     </div>
   </section>
 
@@ -60,6 +61,22 @@
     <a class="side" href="family-budget.html"><h2>Family Budget</h2><p>Record income and spending with your partner, and see when a month goes over.</p><span class="where">Needs a login</span></a>
   </section>
 
+  <section class="notes" aria-labelledby="notes-h">
+    <p class="kicker">Coming to Daily tasks &amp; notes</p>
+    <h2 id="notes-h">Notes that get things done</h2>
+    <ol>
+      <li><strong>Pin and colour</strong><span>Keep important notes on top, colour-coded by topic.</span></li>
+      <li><strong>Note to task</strong><span>Turn any note into a task with a due date, in one click.</span></li>
+      <li><strong>Checklists</strong><span>Tick-off lists inside a note, like the papers for a visa.</span></li>
+      <li><strong>Link to renewals</strong><span>Attach a note to a renewal: &ldquo;CR renewal: papers needed&rdquo;.</span></li>
+      <li><strong>Search and tags</strong><span>Find any note by a word or a tag.</span></li>
+      <li><strong>Reminders</strong><span>The same pop-up as Renewals when a note is due.</span></li>
+      <li><strong>Quick capture</strong><span>A keyboard shortcut anywhere on the site to jot a note.</span></li>
+      <li><strong>Autosave and export</strong><span>See when it was last edited, and save it as PDF or Word.</span></li>
+      <li><strong>Share read-only</strong><span>Show a note to someone you have made an editor.</span></li>
+    </ol>
+  </section>
+
   <section class="why">
     <h2>Your PDFs never leave your device</h2>
     <p>The PDF tools run inside your browser tab, so there is no upload and no waiting for a server. Renewals, Daily tasks and Family Budget need a login and save to the cloud, so you can open them on any device.</p>
@@ -71,13 +88,7 @@
 <p id="cupsay" aria-hidden="true" hidden></p>
 <div id="serve" role="region" aria-label="News from the coffee cup" hidden><a class="go" target="_blank" href="news/"><img alt=""><span class="txt"><strong></strong><span></span></span></a><div class="act"><button class="nextone">Next story</button><button class="park">Park the cup</button></div></div>
 <script src="assets/cup.js" defer></script>
-<script>
-/* The 3D desk loads after the page is ready, and only where a graphics chip can draw it. Others get a picture of the desk. */
-(()=>{const room=document.getElementById('sky'),flat=()=>room.classList.add('flat');let ok=location.search.includes('3d=1');
-try{if(!ok){const g=document.createElement('canvas').getContext('webgl2',{failIfMajorPerformanceCaveat:true}),i=g&&g.getExtension('WEBGL_debug_renderer_info');
-ok=!!g&&!/swiftshader|llvmpipe|software|basic render/i.test(g.getParameter(i?i.UNMASKED_RENDERER_WEBGL:g.RENDERER));if(g)g.getExtension('WEBGL_lose_context')?.loseContext();}}catch(e){}
-if(!ok)return flat();const go=()=>import('./assets/office3d.js').catch(flat);
-addEventListener('load',()=>window.requestIdleCallback?requestIdleCallback(go,{timeout:1200}):setTimeout(go,200));})();
-</script>
+<script src="assets/hairline.js" defer></script>
+<script src="assets/drawer.js" defer></script>
 </body>
 </html>
