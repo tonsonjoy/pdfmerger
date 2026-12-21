@@ -1,7 +1,7 @@
 /* The tool drawer on the home page: each card is a tool. Point at a card and it
    stands up; click it to open that tool. Drawing: the Hairline engine (assets/hairline.js). */
 (() => {
-const LINKS = {edit:["Edit PDF","edit-pdf.html"],merge:["Merge PDF","merge-pdf.html"],split:["Split PDF","split-pdf.html"],compress:["Compress PDF","compress-pdf.html"],renewals:["Renewals","renewals.html"],tasks:["Daily tasks & notes","daily-tasks.html"],budget:["Family Budget","family-budget.html"],news:["Business news","news/"]};
+const LINKS = {edit:["Edit PDF","edit-pdf.html"],merge:["Merge PDF","merge-pdf.html"],split:["Split PDF","split-pdf.html"],compress:["Compress PDF","compress-pdf.html"],renewals:["Renewals","renewals.html"],tasks:["Daily tasks & notes","daily-tasks.html"],budget:["Family Budget","family-budget.html"],blogs:["Blogs","news/"]};
 window.hairline = (figure) => {
   const stage = document.getElementById("drawer"), pick = document.getElementById("pick");
   if (!stage) return;
@@ -41,7 +41,7 @@ const {
   tdone, tset, tval, tween, disposer, mk, place, pointer, reflect, register,
 } = HL;
 
-const NAMES = ["edit", "merge", "split", "compress", "renewals", "tasks", "budget", "news"];
+const NAMES = ["edit", "merge", "split", "compress", "renewals", "tasks", "budget", "blogs"];
 const N = 8, W = 84, H = 54, G = 11, TW = 22, TH = 7, TABS = [6, 31, 56], TK = 1.4;
 const REST = -12, BACK = -24, FWD = 20, LIFT = 16;
 const X0 = -5, X1 = W + 5, Y0 = -9, Y1 = (N - 1) * G + 9, WH = 20, WR = 6, WT = 2.4;

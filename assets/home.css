@@ -67,7 +67,7 @@ footer{margin:0 var(--side);padding:24px 0;border-top:1px solid var(--line);colo
 .news,.blog{position:relative;border-radius:28px;padding:32px clamp(18px,3vw,40px) 40px;margin-bottom:24px}
 .news{background:#FFF3CF;box-shadow:inset 0 0 0 2px var(--moon)}
 .blog{background:#fff}
-.news .newshead::before{content:"Fresh today";order:-1;flex-basis:100%;width:max-content;flex-grow:0;background:var(--teal);color:#fff;font-weight:600;font-size:13px;letter-spacing:.04em;text-transform:uppercase;padding:5px 12px;border-radius:999px;margin-bottom:6px;max-width:max-content}
+.news .newshead::before{content:"New stories";order:-1;flex-basis:100%;width:max-content;flex-grow:0;background:var(--teal);color:#fff;font-weight:600;font-size:13px;letter-spacing:.04em;text-transform:uppercase;padding:5px 12px;border-radius:999px;margin-bottom:6px;max-width:max-content}
 
 /* ===== Notes ideas ===== */
 .notes{padding:64px 0 8px}
@@ -93,3 +93,6 @@ body.home{--page:#EFE9DF;--ink:#1E1B16;--ink-2:#5A5247;--line:#DDD3C3;--line-2:#
 
 /* ===== Drawer in the warm theme: ink lines on paper, orange for the card you point at ===== */
 #drawer{background:#FFFBF5;box-shadow:inset 0 0 0 1px #E8DCCB;--hairline-plate:#FFFBF5;--hairline-edge:#A8927A;--hairline-mid:#CDB9A2;--hairline-lo:#EADCC9;--hairline-hi:#C2410C;--hairline-stroke:1}
+
+/* ===== Wooden drawer ===== */
+#drawer{background:#F7EBDA;box-shadow:inset 0 0 0 1px #E3CCAD;--hairline-plate:#EBCFA6;--hairline-edge:#7A4A26;--hairline-mid:#A7774B;--hairline-lo:#D2AE80;--hairline-hi:#C2410C;--hairline-stroke:1.1}

@@ -12,7 +12,7 @@ ARTS = {p.stem for p in (N/'art').glob('*.webp')}
 days = []
 for f in sorted((N/'data').glob('*.json'), reverse=True):
     day = dt.date.fromisoformat(f.stem); items = json.loads(f.read_text('utf-8')); seen = set()
-    if not 2 <= len(items) <= 4: sys.exit(f'{f.name}: needs 2 to 4 stories')
+    if not 1 <= len(items) <= 4: sys.exit(f'{f.name}: needs 1 to 4 stories')
     for s in items:
         bad = [k for k in ('slug','art','alt','title','summary','body','matters','sources') if not s.get(k)]
         if bad: sys.exit(f"{f.name}: {s.get('slug')} is missing {bad}")
@@ -44,11 +44,11 @@ def page(title, desc, path, body, extra=''):
 </head>
 <body>
 <header class="bar"><a class="brand" href="/"><img src="../assets/logo.svg" alt="">EassyOffice</a>
-  <nav aria-label="Main"><span class="work"><a href="../renewals.html">Renewals</a><a href="../daily-tasks.html">Daily tasks</a><a href="../family-budget.html">Family Budget</a></span><span class="rest"><a href="../edit-pdf.html">Edit PDF</a><a href="../pdf-tools.html">PDF tools</a><a href="./"{' aria-current="page"' if not path else ''}>News</a><a href="../features.html">Why us</a></span></nav></header>
+  <nav aria-label="Main"><span class="work"><a href="../renewals.html">Renewals</a><a href="../daily-tasks.html">Daily tasks</a><a href="../family-budget.html">Family Budget</a></span><span class="rest"><a href="../edit-pdf.html">Edit PDF</a><a href="../pdf-tools.html">PDF tools</a><a href="./"{' aria-current="page"' if not path else ''}>Blogs</a><a href="../features.html">Why us</a></span></nav></header>
 <main>
 {body}
 </main>
-<footer><p>News summaries are written by EassyOffice with the help of AI, from the sources linked on each page. Pictures are our own drawings. Spotted a mistake? <a href="mailto:mediafarmingspace@gmail.com">Tell us</a>.</p></footer>
+<footer><p>Stories are written by EassyOffice with the help of AI, from the sources linked on each page. Pictures are our own drawings. Spotted a mistake? <a href="mailto:mediafarmingspace@gmail.com">Tell us</a>.</p></footer>
 </body>
 </html>
 '''
@@ -75,31 +75,27 @@ for day, items in days:
   <h2>{'Sources' if s['blog'] else 'Read the full reports'}</h2>
   <ul class="src">{''.join(f'<li><a href="{e(u)}" target="_blank" rel="noopener">{e(n)}</a></li>' for n, u in s['sources'])}</ul>
 </article>
-<section class="more"><h2>Also that day</h2><div class="stories">{rest}</div></section>'''
+{f'<section class="more"><h2>Also that day</h2><div class="stories">{rest}</div></section>' if rest else ''}'''
         (N/s['file']).write_text(page(s['title'], s['summary'], s['file'], body, extra), 'utf-8')
 news_days = [(d, [s for s in it if not s['blog']]) for d, it in days[:60]]
 blogs = [(d, s) for d, it in days for s in it if s['blog']]
-lst = ('<h1 class="top">Business news, one coffee long</h1>\n<p class="jump"><a href="#news">News</a><a href="#blog">Blog</a></p>\n'
-       '<section class="kind" id="news"><h2>News</h2>\n' + '\n'.join(f'<section class="more"><h3><time datetime="{d}">{long(d)}</time></h3><div class="stories">{"".join(card(s, "") for s in it)}</div></section>' for d, it in news_days if it) + '</section>\n'
-       '<section class="kind" id="blog"><h2>Blog</h2><p class="sub">Stories from business history: famous flops and what they teach.</p>\n'
-       + (f'<div class="stories">{"".join(card(s, "") for _, s in blogs)}</div>' if blogs else '<p class="sub">The first story is coming soon.</p>') + '</section>')
-(N/'index.html').write_text(seo.apply('news/index', page('News and blog', 'News and blog', '', lst, '<!-- seo:start --><!-- seo:end -->\n')), 'utf-8')
+lst = ('<h1 class="top">Blogs</h1>\n<p class="sub">Interesting stories and case studies about products and finance: what worked, what failed, and what an office can learn.</p>\n'
+       '<section class="kind" id="blog">\n'
+       + (f'<div class="stories">{"".join(card(s, "") for _, s in blogs)}</div>' if blogs else '<p class="sub">The first story is coming soon.</p>') + '</section>\n'
+       '<section class="kind" id="news"><h2>Earlier news</h2>\n' + '\n'.join(f'<section class="more"><h3><time datetime="{d}">{long(d)}</time></h3><div class="stories">{"".join(card(s, "") for s in it)}</div></section>' for d, it in news_days if it) + '</section>')
+(N/'index.html').write_text(seo.apply('news/index', page('Blogs', 'Stories and case studies about products and finance', '', lst, '<!-- seo:start --><!-- seo:end -->\n')), 'utf-8')
 
 day, items = days[0]; top = [s for s in items if not s['blog']]
-blog_sec = (f'''
-  <section class="blog" id="blog">
-    <div class="newshead"><h2>From our blog</h2><p>Stories from business history</p><a class="cta" href="news/#blog">See all stories</a></div>
-    <div class="stories">{''.join(card(s, 'news/', tab=True) for _, s in blogs[:3])}</div>
-  </section>''' if blogs else '')
+latest = blogs[0][0] if blogs else day
 sec = f'''<!-- news:start (written by news/build.py) -->
-  <section class="news" id="news">
-    <div class="newshead"><h2>Business news, one coffee long</h2><p><time datetime="{day}">{long(day)}</time></p><a class="cta" href="news/">See all news</a></div>
-    <div class="stories">{''.join(card(s, 'news/', cls=' first' if i == 0 else '', tab=True) for i, s in enumerate(top))}</div>
-  </section>{blog_sec}
+  <section class="news" id="blog">
+    <div class="newshead"><h2>Blogs</h2><p>Stories and case studies on products and finance</p><a class="cta" href="news/">See all stories</a></div>
+    <div class="stories">{''.join(card(s, 'news/', cls=' first' if i == 0 else '', tab=True) for i, (_, s) in enumerate(blogs[:3]))}</div>
+  </section>
   <!-- news:end -->'''
 h = ROOT/'index.html'; t = h.read_text('utf-8'); t, n = re.subn(r'<!-- news:start.*?<!-- news:end -->', lambda m: sec, t, flags=re.S)
 if n != 1: sys.exit('index.html: news markers not found')
 h.write_text(t, 'utf-8')
-urls = [(f'{SITE}/', day)] + [(f'{SITE}/{p}', None) for p in ('edit-pdf.html','merge-pdf.html','split-pdf.html','compress-pdf.html','pdf-tools.html','renewals.html','daily-tasks.html','family-budget.html','features.html')] + [(f'{SITE}/news/', day)]
+urls = [(f'{SITE}/', latest)] + [(f'{SITE}/{p}', None) for p in ('edit-pdf.html','merge-pdf.html','split-pdf.html','compress-pdf.html','pdf-tools.html','renewals.html','daily-tasks.html','family-budget.html','features.html')] + [(f'{SITE}/news/', latest)]
 (ROOT/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'<url><loc>{u}</loc>{f"<lastmod>{d}</lastmod>" if d else ""}</url>\n' for u, d in urls) + '</urlset>\n', 'utf-8')
-print(f'{long(day)}: {len(top)} news and {min(len(blogs), 3)} blog stories on the home page, {sum(len(i) for _, i in days)} article pages')
+print(f'{min(len(blogs), 3)} blog stories on the home page, {len(blogs)} in all, {sum(len(i) for _, i in days)} article pages')
