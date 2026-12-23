@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Remove Watermark From PDF Free, No Upload | EassyOffice</title>
+<meta name="description" content="Take a DRAFT, CONFIDENTIAL or logo watermark off every page of your PDF. Free, no account, and the file never leaves your device.">
+<link rel="canonical" href="https://eassyoffice.com/remove-watermark.html">
+<!-- seo:start (src/seo.py) -->
+<meta property="og:type" content="website"><meta property="og:site_name" content="EassyOffice"><meta property="og:title" content="Remove Watermark From PDF Free, No Upload"><meta property="og:description" content="Take a DRAFT, CONFIDENTIAL or logo watermark off every page of your PDF. Free, no account, and the file never leaves your device."><meta property="og:url" content="https://eassyoffice.com/remove-watermark.html"><meta property="og:image" content="https://eassyoffice.com/assets/share-pdf.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "EassyOffice Remove Watermark", "url": "https://eassyoffice.com/remove-watermark.html", "description": "Take a DRAFT, CONFIDENTIAL or logo watermark off every page of your PDF. Free, no account, and the file never leaves your device.", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "EassyOffice", "url": "https://eassyoffice.com/"}}]}</script>
+<!-- seo:end -->
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml"><link rel="icon" href="assets/icon-96.png" sizes="96x96"><link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/editor.css">
+<link rel="stylesheet" href="assets/watermark.css">
+<link rel="stylesheet" href="assets/help.css">
+</head>
+<body>
+<header class="bar"><a class="brand" href="/"><img src="assets/logo.svg" alt="">EassyOffice</a>
+  <nav aria-label="Main"><span class="work"><a href="renewals.html">Renewals</a><a href="daily-tasks.html">Daily tasks</a><a href="family-budget.html">Family Budget</a></span><span class="rest"><a href="edit-pdf.html">Edit PDF</a><a href="pdf-tools.html" aria-current="page">PDF tools</a><a href="news/">Blogs</a><a href="features.html">Why us</a></span></nav></header>
+
+<main>
+  <section id="start">
+    <h1>Remove a watermark from a PDF</h1>
+    <p>Take DRAFT, CONFIDENTIAL, a logo or a stamp off every page at once.<br>The file stays on your device.</p>
+    <label class="drop" id="drop"><input type="file" id="file" accept=".pdf,application/pdf"><strong>Choose a PDF</strong><span>or drop it here</span></label>
+    <p id="startmsg" role="alert"></p>
+    <p class="note">Use it on PDFs that are yours, or that you have permission to change.</p>
+    <!-- help:start (src/seo.py) -->
+<section class="help">
+  <div><h2>How to remove a watermark from a PDF</h2><ol><li>Choose a PDF, or drop it on the page. Every page is checked for watermarks.</li><li>Look at the list. Likely watermarks are already ticked, and the After page shows the result.</li><li>If one was missed, click it on the Before page. It is marked on every page where it appears.</li><li>Press Download without watermark to save a clean copy. The file you started with is not changed.</li></ol>
+  <h2>Also useful</h2><p class="also"><a href="edit-pdf.html">Edit a PDF</a><a href="merge-pdf.html">Merge PDF files</a><a href="compress-pdf.html">Compress a PDF</a></p></div>
+  <div><h2>Questions</h2><h3>How does it work?</h3><p>A PDF keeps its text, pictures and watermark as separate items. The tool finds the watermark item and deletes it from each page, so nothing is covered up and the text underneath stays sharp.</p><h3>Is my PDF uploaded?</h3><p>No. The work is done inside your browser, so the file stays on your computer or phone.</p><h3>Can it clean a scanned PDF?</h3><p>Yes, if the mark is lighter than the text or in colour. The tool finds it, or you draw a box round it, and it is filled with the paper colour while dark text is kept. Compare the Before and After pages first, because light grey print under the mark can fade.</p><h3>Which PDFs can I use it on?</h3><p>Your own, or ones you have permission to change. Do not use it to take an owner’s mark off work that is not yours.</p></div>
+</section>
+<!-- help:end -->
+  </section>
+
+  <section id="app" hidden>
+    <div class="tools" role="toolbar" aria-label="Tools"><span class="push"></span><button id="open">Open another</button><button id="save" class="main">Download without watermark</button></div>
+    <section class="found" aria-labelledby="fh">
+      <h2 id="fh">What to remove</h2>
+      <p>Ticked items are taken out. Missed one? Click it on the Before page.</p>
+      <ul id="found"></ul>
+      <p id="none" hidden></p>
+      <div id="scanp" hidden>
+        <label><input type="checkbox" id="scanon"><b>Faded mark in the scan</b><span id="scant"></span></label>
+        <p id="scanh"></p>
+        <div class="scanrow"><button id="scand" aria-pressed="false">Draw a box</button><button id="scanw">Use whole page</button><button id="scanx">Clear boxes</button>
+        <label class="sm"><input type="checkbox" id="scanall" checked>Same place on every scanned page</label>
+        <label class="sm">Strength <input type="range" id="scans" min="-3" max="3" step="1" value="0"></label></div>
+      </div>
+    </section>
+    <p id="msg" role="status"></p>
+
+    <div class="switch" role="group" aria-label="Show"><button data-v="orig" aria-pressed="false">Before</button><button data-v="edit" aria-pressed="true">After</button></div>
+    <div class="panes" id="panes" data-show="edit">
+      <section class="pane" aria-label="Before"><h2>Before</h2><div class="scroll" id="so"><div class="sheet" id="stage"><canvas id="co"></canvas><div id="marks"></div><div id="hov" hidden></div></div></div></section>
+      <section class="pane" aria-label="After"><h2>After</h2><div class="scroll" id="se"><div class="sheet"><canvas id="ce"></canvas></div></div></section>
+    </div>
+    <div class="pager"><button id="prev" aria-label="Previous page">Previous</button><label>Page <input id="pg" type="number" min="1" value="1"> of <span id="np">1</span></label><button id="next" aria-label="Next page">Next</button><span class="gap"></span><button id="zo" aria-label="Zoom out">−</button><output id="zv">100%</output><button id="zi" aria-label="Zoom in">+</button></div>
+  </section>
+</main>
+<dialog id="pw"><form><h2 id="pwT"></h2><p id="pwN"></p><p id="pwE" role="alert" hidden>That password did not work. Try again.</p><input type="password" id="pwI" aria-label="PDF password" autocomplete="off" required><div><button type="button" id="pwC">Cancel</button><button class="main">Open PDF</button></div></form></dialog>
+<script type="module" src="assets/watermark.js"></script>
+</body>
+</html>

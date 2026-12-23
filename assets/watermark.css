@@ -1,0 +1,18 @@
+/* Watermark remover: the found list and the marks on the Before page (the rest is editor.css) */
+.found{margin-top:12px;padding:16px 20px;background:#fff;border:1px solid var(--line);border-radius:10px}
+.found h2{font-family:var(--display);font-size:20px;line-height:1.2}
+.found p{color:var(--ink-2)}
+.found ul{list-style:none;margin:8px 0;max-height:236px;overflow:auto}
+.found li{display:flex;align-items:center;gap:12px;padding:6px 0}.found li+li{border-top:1px solid var(--line)}
+.found label{flex:1;min-width:0;min-height:44px;display:grid;grid-template-columns:22px auto 1fr;align-items:center;gap:2px 12px;cursor:pointer}
+.found input{width:20px;height:20px;accent-color:var(--teal)}
+.found b{font-weight:600;overflow-wrap:anywhere}.found span{color:var(--ink-2)}
+#scanp{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.scanrow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:8px}
+.found .sm{flex:none;display:flex;align-items:center;gap:8px;color:var(--ink-2)}
+.found input[type=range]{width:140px;height:24px}
+#stage{cursor:pointer}#stage.arm{cursor:crosshair;touch-action:none}#stage canvas{-webkit-user-drag:none;user-select:none}
+#marks i.off{opacity:.35}
+#marks i{position:absolute;left:0;top:0;pointer-events:none;outline:2px solid var(--teal);outline-offset:2px;background:rgba(194,65,12,.1)}
+.note{font-size:16px!important}
+@media(max-width:800px){.found{padding:14px}.found label{grid-template-columns:22px 1fr}.found label span{grid-column:2}}

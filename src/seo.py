@@ -14,12 +14,17 @@ P = {
   d='Change text, replace pictures and recolour shapes in a PDF with the original beside you. Free, no account, and the file never leaves your device.',
   how=('How to edit a PDF', ['Choose a PDF, or drop it on the page. It opens twice: the original on the left and your copy on the right.', 'Click any text, picture or shape on the right. Type new words, replace the picture or pick a new colour.', 'Use Add text, Add picture or Add box for anything new, and drag items to move them.', 'Press Download PDF to save your copy. The file you started with is not changed.']),
   qa=[('Is my PDF uploaded?', 'No. The editor runs inside your browser, so the file stays on your computer or phone.'), ('Can I edit a scanned PDF?', 'You can add text, boxes and pictures over a scan, or replace the scanned picture. The words inside a scan are part of a photo, so they cannot be retyped.'), ('Can I open a PDF that has a password?', 'Yes, if you know the password. The editor asks for it, and it never leaves the page.'), ('Do I need an account?', 'No. There is no account, no watermark and no charge.')],
-  also=['merge-pdf', 'compress-pdf', 'split-pdf']),
+  also=['remove-watermark', 'merge-pdf', 'compress-pdf', 'split-pdf']),
+'remove-watermark': dict(t='Remove Watermark From PDF Free, No Upload | EassyOffice', img='pdf', app='EassyOffice Remove Watermark',
+  d='Take a DRAFT, CONFIDENTIAL or logo watermark off every page of your PDF. Free, no account, and the file never leaves your device.',
+  how=('How to remove a watermark from a PDF', ['Choose a PDF, or drop it on the page. Every page is checked for watermarks.', 'Look at the list. Likely watermarks are already ticked, and the After page shows the result.', 'If one was missed, click it on the Before page. It is marked on every page where it appears.', 'Press Download without watermark to save a clean copy. The file you started with is not changed.']),
+  qa=[('How does it work?', 'A PDF keeps its text, pictures and watermark as separate items. The tool finds the watermark item and deletes it from each page, so nothing is covered up and the text underneath stays sharp.'), ('Is my PDF uploaded?', 'No. The work is done inside your browser, so the file stays on your computer or phone.'), ('Can it clean a scanned PDF?', 'Yes, if the mark is lighter than the text or in colour. The tool finds it, or you draw a box round it, and it is filled with the paper colour while dark text is kept. Compare the Before and After pages first, because light grey print under the mark can fade.'), ('Which PDFs can I use it on?', 'Your own, or ones you have permission to change. Do not use it to take an owner’s mark off work that is not yours.')],
+  also=['edit-pdf', 'merge-pdf', 'compress-pdf']),
 'pdf-tools': dict(t='Merge, Split and Compress PDF Free | EassyOffice', img='pdf', app='EassyOffice PDF tools',
   d='Join PDF files, split pages into new files or shrink a PDF for email. Free, no account and no upload: your files stay on your device.',
   how=('Three PDF jobs on one page', ['Merge joins several PDFs into one, in the order you drag them.', 'Split saves every page as its own PDF, or only the page ranges you type.', 'Compress shrinks the pictures inside a PDF and leaves the text sharp.']),
   qa=[('Are my files uploaded?', 'No. Your browser does the work, so the files stay on your device.'), ('Do protected PDFs work?', 'Yes, if you know the password. The page asks for it once. The new file is saved without the password, so keep it somewhere safe.')],
-  also=['merge-pdf', 'split-pdf', 'compress-pdf', 'edit-pdf']),
+  also=['merge-pdf', 'split-pdf', 'compress-pdf', 'remove-watermark', 'edit-pdf']),
 'merge-pdf': dict(t='Merge PDF Files Free, No Upload | EassyOffice', img='pdf', app='EassyOffice Merge PDF', tab='merge', h1='Merge PDF files into one', sub='Put your PDFs in order and save them as a single file. Nothing is uploaded.', short='Merge PDF files',
   d='Join PDF files into one in the order you choose. Free, no account, no watermark and no upload: your files stay on your device.',
   how=('How to merge PDF files', ['Drop your PDFs on the page, or browse to choose them.', 'Drag the files into the order you want. The page shows the total pages and size.', 'Type a name for the new file and press Merge PDFs.', 'Press Download to save the single PDF.']),
@@ -56,7 +61,7 @@ P = {
   d='What EassyOffice does: edit PDFs without uploading them, track company renewals, plan daily tasks and share a family budget. Free, with nothing to install.'),
 'news/index': dict(t='Business News Summaries | EassyOffice', img='news', d='Short business news summaries for busy offices, with links to the full reports.'),
 }
-NAME = {'edit-pdf': 'Edit a PDF', 'merge-pdf': 'Merge PDF files', 'split-pdf': 'Split a PDF', 'compress-pdf': 'Compress a PDF', 'renewals': 'Track renewals', 'daily-tasks': 'Plan daily tasks', 'family-budget': 'Family Budget'}
+NAME = {'edit-pdf': 'Edit a PDF', 'remove-watermark': 'Remove a watermark', 'merge-pdf': 'Merge PDF files', 'split-pdf': 'Split a PDF', 'compress-pdf': 'Compress a PDF', 'renewals': 'Track renewals', 'daily-tasks': 'Plan daily tasks', 'family-budget': 'Family Budget'}
 url = lambda k: SITE + '/' + {'index': '', 'news/index': 'news/'}.get(k, k + '.html')
 
 def head(k):
