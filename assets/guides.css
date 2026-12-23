@@ -9,3 +9,4 @@
 .vids p{color:var(--ink-2);margin:6px 0 14px}.cta{margin-top:auto;background:var(--teal);color:#fff;font-weight:600;text-decoration:none;border-radius:9px;padding:11px 18px}.cta:hover{background:var(--teal-dk)}
 footer{padding:24px var(--side) 40px;color:var(--ink-2)}footer a{color:var(--teal-dk)}
 @media(max-width:760px){.vids{grid-template-columns:1fr;gap:36px}}
+.player{position:relative;width:100%}.play{position:absolute;inset:0;width:100%;height:100%;display:grid;place-items:center;background:none;border:0;border-radius:14px;padding:0;cursor:pointer;color:#fff}.play svg{width:76px;height:76px;padding:14px;border-radius:50%;background:#C2410C;box-shadow:0 6px 20px rgba(30,27,22,.28)}.play:hover svg{background:#9A3412}.play:focus-visible{outline:3px solid #C2410C;outline-offset:3px}
