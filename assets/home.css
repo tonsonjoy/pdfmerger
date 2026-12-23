@@ -30,7 +30,7 @@ h1{font-family:var(--display);font-weight:700;font-size:clamp(36px,4.5vw,58px);l
 /* tools */
 .tools{display:grid;grid-template-columns:2fr 1fr;gap:16px}
 h2{font-family:var(--display);font-weight:700;font-size:26px;line-height:1.15;letter-spacing:-.5px}
-.pdf{align-self:start;grid-row:span 3;background:#fff;border-radius:18px;padding:28px 28px 12px}
+.pdf{align-self:start;grid-row:span 4;background:#fff;border-radius:18px;padding:28px 28px 12px}
 .pdf ul{list-style:none;margin-top:12px}.pdf li+li{border-top:1px solid var(--line)}
 .pdf li a{display:grid;grid-template-columns:130px 1fr;gap:12px;align-items:baseline;padding:17px 12px;margin:0 -12px;text-decoration:none;color:inherit;border-radius:10px}
 .pdf li a:hover{background:var(--mist)}.pdf strong{font-family:var(--display);font-size:20px;color:var(--teal-dk)}.pdf li span{color:var(--ink-2)}
@@ -80,7 +80,7 @@ footer{margin:0 var(--side);padding:24px 0;border-top:1px solid var(--line);colo
 /* ===== Colour theme from design F: warm paper, dark ink, burnt orange ===== */
 body.home{--page:#EFE9DF;--ink:#1E1B16;--ink-2:#5A5247;--line:#DDD3C3;--line-2:#C9BCA8;--teal:#C2410C;--teal-dk:#9A3412;--mist:#F6E3D3;--moon:#FDBA74;--wall:#EFE9DF;background:var(--page);color:var(--ink)}
 .home .say p{color:var(--ink-2)}
-.home .side.ren{background:#F6E3D3}.home .side.day{background:#E4ECE6}.home .side{background:#FBE7C0}
+.home .side.ren{background:#F6E3D3}.home .side.day{background:#E4ECE6}.home .side.mem{background:#E7DEF3}.home .side{background:#FBE7C0}
 .home .side p{color:#4A4238}.home .where{color:var(--ink-2)}
 .home .pdf li a:hover{background:#F6EFE6}
 .home .news{background:#1E1B16;color:#fff;box-shadow:none}

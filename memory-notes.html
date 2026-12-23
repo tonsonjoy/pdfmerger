@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Memory Notes: Split Long Text and Listen | EassyOffice</title>
+<meta name="description" content="Paste a long page and get small coloured cards that are easy to remember. Listen to them read aloud, hide the words and test yourself. Free.">
+<link rel="canonical" href="https://eassyoffice.com/memory-notes.html">
+<!-- seo:start (src/seo.py) -->
+<meta property="og:type" content="website"><meta property="og:site_name" content="EassyOffice"><meta property="og:title" content="Memory Notes: Split Long Text and Listen"><meta property="og:description" content="Paste a long page and get small coloured cards that are easy to remember. Listen to them read aloud, hide the words and test yourself. Free."><meta property="og:url" content="https://eassyoffice.com/memory-notes.html"><meta property="og:image" content="https://eassyoffice.com/assets/share-tasks.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "EassyOffice Memory notes", "url": "https://eassyoffice.com/memory-notes.html", "description": "Paste a long page and get small coloured cards that are easy to remember. Listen to them read aloud, hide the words and test yourself. Free.", "applicationCategory": "EducationalApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "EassyOffice", "url": "https://eassyoffice.com/"}}]}</script>
+<!-- seo:end -->
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml"><link rel="icon" href="assets/icon-96.png" sizes="96x96"><link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/work.css">
+<link rel="stylesheet" href="assets/memory.css">
+<link rel="stylesheet" href="assets/help.css">
+</head>
+<body>
+<header class="bar"><a class="brand" href="/"><img src="assets/logo.svg" alt="">EassyOffice</a><nav aria-label="Main"><span class="work"><a href="renewals.html">Renewals</a><a href="daily-tasks.html">Daily tasks</a><a href="memory-notes.html" aria-current="page">Memory notes</a><a href="family-budget.html">Family Budget</a></span><span class="rest"><a href="edit-pdf.html">Edit PDF</a><a href="pdf-tools.html">PDF tools</a><a href="news/">Blogs</a><a href="how-to-use.html">How to use</a><a href="features.html">Why us</a></span></nav></header>
+<main>
+<div class="who" id="who" hidden><span id="whoN"></span><button id="set">Account</button><button id="out">Log out</button></div>
+<div id="loading" class="loading">Loading…</div>
+<div class="front"><section id="auth" hidden data-about="Your notes are only for you. The same login opens Daily tasks."></section><!-- pitch:start --><section class="pitch"><h1>Remember a long page, one small card at a time</h1><p>Paste a policy, a speech or your study notes. It is split into short coloured cards you can read, listen to and tick off as you learn them.</p></section><!-- pitch:end --></div>
+<!-- help:start (src/seo.py) -->
+<section class="film" aria-labelledby="filmT"><h2 id="filmT">See how it works in under a minute</h2>
+<video controls playsinline preload="none" width="1280" height="720" poster="assets/video/memory-notes.webp" src="assets/video/memory-notes.mp4" aria-describedby="filmD"></video><p id="filmD">Shows how to paste a page, pick colours, listen with Speak, test yourself and find your notes. The spoken words are on screen. <a href="how-to-use.html">See all video guides</a></p></section>
+<section class="help">
+  <div><h2>How it works</h2><ol><li>Create a free account, or log in with the one you use for Daily tasks.</li><li>Press New note and type or paste your text. Pick a colour, or a different colour for each card.</li><li>A long page is split into small cards at its headings and sentences. You choose the card size.</li><li>Press Speak to hear it. Use Hide words to test yourself, and mark the cards you know.</li></ol>
+  <h2>Also useful</h2><p class="also"><a href="daily-tasks.html">Plan daily tasks</a><a href="renewals.html">Track renewals</a><a href="edit-pdf.html">Edit a PDF</a></p></div>
+  <div><h2>Questions</h2><h3>How long can a note be?</h3><p>Up to 30,000 characters, which is about ten printed pages.</p><h3>Which languages can it speak?</h3><p>The ones your phone or computer has a voice for. Arabic, Hindi and Malayalam work when that voice is installed.</p><h3>Who can see my notes?</h3><p>Only you. Reading aloud is done by your browser, and some browser voices work online.</p><h3>Can I choose where a card ends?</h3><p>Yes. Type --- on a line of its own and the next card starts there.</p></div>
+</section>
+<!-- help:end -->
+<section id="app" hidden>
+  <div id="all">
+    <div class="head"><h1>Memory notes</h1><button class="main" id="new">New note</button></div>
+    <div class="mtools" id="mTools"><input type="search" id="mQ" placeholder="Search your notes" aria-label="Search your notes"><div id="mF" role="group" aria-label="Show by colour"></div></div>
+    <div id="grid"></div><p id="mNone"></p>
+  </div>
+  <div id="one" class="reader" hidden>
+    <div class="ohead"><button id="oBack">All notes</button><h1 id="oT" dir="auto"></h1><button id="oEdit">Edit</button></div>
+    <div id="big" class="big" tabindex="-1"><h2 id="bH" dir="auto"></h2><div id="bT"></div></div>
+    <div class="ctl"><button id="bPrev">Previous</button><span id="bN" role="status"></span><button id="bNext">Next</button><span class="sp"></span><button id="bHide" aria-pressed="false">Hide words</button><button id="bKnow" aria-pressed="false">I know this</button><button class="main" id="bSpeak" aria-pressed="false">Speak</button></div>
+    <div class="ctl" id="vs"><label>Speed <select id="rate"><option value="0.7">Slow</option><option value="0.9">Normal</option><option value="1.15">Fast</option></select></label><label id="voiceL">Voice <select id="voice"></select></label><label><input type="checkbox" id="go" checked>Go on to the next card</label></div>
+    <p id="vN"></p>
+    <div id="strip" role="group" aria-label="Cards"></div>
+  </div>
+</section>
+<dialog id="ed" aria-labelledby="eH"><h2 id="eH"></h2><form id="eF">
+  <div><label class="l">Title<input id="eT" maxlength="80" dir="auto" placeholder="Optional"></label>
+  <label class="l">What do you want to remember?<textarea id="eX" required maxlength="30000" dir="auto" placeholder="Type a short note, or paste a whole page"></textarea></label>
+  <fieldset class="sws"><legend>Colour</legend><div id="eC"></div></fieldset>
+  <label class="l">Card size<select id="eZ"><option value="s">Small, about 20 words</option><option value="m">Medium, about 40 words</option><option value="l">Large, about 70 words</option></select></label></div>
+  <div><p id="eN" role="status"></p><div id="eP"></div></div>
+  <div class="foot"><p class="msg" id="eM" role="alert"></p><div class="dacts"><button type="button" class="del" id="eDel">Delete</button><button type="button" id="eBack">Cancel</button><button class="main" id="eS">Save note</button></div></div>
+</form></dialog>
+</main>
+<script src="vendor/appwrite/sdk.js"></script>
+<script src="assets/work.js"></script>
+<script src="assets/split.js"></script>
+<script src="assets/memory.js"></script>
+</body>
+</html>

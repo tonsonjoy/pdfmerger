@@ -41,7 +41,7 @@ async function flush(){
 }
 $('dn').onblur=flush;$('toToday').onclick=()=>go(T);
 addEventListener('beforeunload',e=>{if(noteFor)e.preventDefault();});
-async function pull(){const[a,b]=await Promise.all([allDocs(CONFIG.tasks),allDocs(CONFIG.notes)]);ts=a.map(x=>({...x,repeat:x.repeat||'',done:x.done||[]}));const keep=noteFor&&[noteFor,notes[noteFor]];notes=Object.fromEntries(b.map(n=>[n.date,n.text||'']));if(keep)notes[keep[0]]=keep[1];}
+async function pull(){const[a,b]=await Promise.all([allDocs(CONFIG.tasks),allDocs(CONFIG.notes)]);ts=a.map(x=>({...x,repeat:x.repeat||'',done:x.done||[]}));const keep=noteFor&&[noteFor,notes[noteFor]];notes=Object.fromEntries(b.filter(n=>n.date!=='mem').map(n=>[n.date,n.text||'']));if(keep)notes[keep[0]]=keep[1];}
 let pulled=0;
 document.addEventListener('visibilitychange',async()=>{
   if(document.hidden){flush();return;}if($('app').hidden||Date.now()-pulled<30000)return;pulled=Date.now();

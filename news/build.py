@@ -44,7 +44,7 @@ def page(title, desc, path, body, extra=''):
 </head>
 <body>
 <header class="bar"><a class="brand" href="/"><img src="../assets/logo.svg" alt="">EassyOffice</a>
-  <nav aria-label="Main"><span class="work"><a href="../renewals.html">Renewals</a><a href="../daily-tasks.html">Daily tasks</a><a href="../family-budget.html">Family Budget</a></span><span class="rest"><a href="../edit-pdf.html">Edit PDF</a><a href="../pdf-tools.html">PDF tools</a><a href="./"{' aria-current="page"' if not path else ''}>Blogs</a><a href="../features.html">Why us</a></span></nav></header>
+  <nav aria-label="Main"><span class="work"><a href="../renewals.html">Renewals</a><a href="../daily-tasks.html">Daily tasks</a><a href="../memory-notes.html">Memory notes</a><a href="../family-budget.html">Family Budget</a></span><span class="rest"><a href="../edit-pdf.html">Edit PDF</a><a href="../pdf-tools.html">PDF tools</a><a href="./"{' aria-current="page"' if not path else ''}>Blogs</a><a href="../how-to-use.html">How to use</a><a href="../features.html">Why us</a></span></nav></header>
 <main>
 {body}
 </main>
@@ -96,6 +96,6 @@ sec = f'''<!-- news:start (written by news/build.py) -->
 h = ROOT/'index.html'; t = h.read_text('utf-8'); t, n = re.subn(r'<!-- news:start.*?<!-- news:end -->', lambda m: sec, t, flags=re.S)
 if n != 1: sys.exit('index.html: news markers not found')
 h.write_text(t, 'utf-8')
-urls = [(f'{SITE}/', latest)] + [(f'{SITE}/{p}', None) for p in ('edit-pdf.html','remove-watermark.html','merge-pdf.html','split-pdf.html','compress-pdf.html','pdf-tools.html','renewals.html','daily-tasks.html','family-budget.html','features.html')] + [(f'{SITE}/news/', latest)]
+urls = [(f'{SITE}/', latest)] + [(f'{SITE}/{p}', None) for p in ('edit-pdf.html','remove-watermark.html','merge-pdf.html','split-pdf.html','compress-pdf.html','pdf-tools.html','renewals.html','daily-tasks.html','memory-notes.html','family-budget.html','how-to-use.html','features.html')] + [(f'{SITE}/news/', latest)]
 (ROOT/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'<url><loc>{u}</loc>{f"<lastmod>{d}</lastmod>" if d else ""}</url>\n' for u, d in urls) + '</urlset>\n', 'utf-8')
 print(f'{min(len(blogs), 3)} blog stories on the home page, {len(blogs)} in all, {sum(len(i) for _, i in days)} article pages')

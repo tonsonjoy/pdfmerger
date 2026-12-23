@@ -1,0 +1,30 @@
+/* Memory notes. Each colour is a paper tint that keeps dark text easy to read. */
+.c-sun{--c:#F9E08F}.c-peach{--c:#F9C9A8}.c-mint{--c:#C6E3C3}.c-sky{--c:#BFDDF0}.c-lilac{--c:#DACDF1}.c-rose{--c:#F6C3CF}.c-plain{--c:#fff}
+.c-mix{--c:conic-gradient(#F9E08F 0 60deg,#F9C9A8 0 120deg,#C6E3C3 0 180deg,#BFDDF0 0 240deg,#DACDF1 0 300deg,#F6C3CF 0)}
+.mtools{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:18px}.mtools input{flex:1 1 240px;width:auto}
+#mF{display:flex;flex-wrap:wrap;gap:6px}#mF [aria-pressed=true]{outline:2px solid var(--ink);outline-offset:2px}
+.dot{width:40px;padding:0;background:var(--c)}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.note{background:var(--c);border-radius:4px 14px 14px 14px;display:flex;flex-direction:column;min-height:220px}
+.cover{flex:1;border:0;background:none;text-align:start;padding:18px 18px 8px;display:flex;flex-direction:column;gap:8px;font-weight:400;border-radius:inherit}
+.cover b{font:700 21px/1.2 var(--display);overflow-wrap:anywhere}.cover span{line-height:1.5;overflow-wrap:anywhere}.cover small{margin-top:auto;font-size:15px;font-weight:600}
+.nacts{display:flex;gap:4px;padding:0 10px 10px}.nacts button{border:0;background:none;text-decoration:underline;text-underline-offset:3px;padding:6px 8px}.nacts button:hover,.cover:hover b{color:var(--teal-dk)}
+#mNone{color:var(--ink-2);padding:28px 0;font-size:18px}
+/* one note */
+.ohead{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}.ohead h1{flex:1 1 260px;font-size:clamp(24px,3vw,34px);overflow-wrap:anywhere}
+.reader{max-width:860px;margin:0 auto}
+.big{background:var(--c);border-radius:6px 22px 22px 22px;min-height:min(46vh,420px);padding:clamp(22px,4vw,44px);display:flex;flex-direction:column;justify-content:center;gap:14px}
+.big:focus{outline:0}.big h2{font-size:clamp(18px,2vw,22px)}#bT p{font-size:clamp(21px,2.6vw,30px);line-height:1.5;overflow-wrap:anywhere;margin-top:8px;text-wrap:pretty}
+#bT.hid{letter-spacing:.17em}#bT.hid p{word-spacing:.35em}
+#bT span{border-radius:5px;padding:2px 0}#bT .on{background:var(--ink);color:#fff;box-shadow:0 0 0 4px var(--ink);-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}.ctl #bN{min-width:100px;text-align:center;color:var(--ink-2)}.ctl .sp{flex:1}
+.ctl [aria-pressed=true]:not(.main){background:var(--mist);border-color:var(--teal);color:var(--teal-dk)}
+#vs{gap:10px 18px}#vs label{display:flex;align-items:center;gap:8px;color:var(--ink-2)}#vs select{width:auto;max-width:230px}#vs input{width:20px;height:20px;min-height:0;accent-color:var(--teal)}
+#vN{color:var(--ink-2);margin-top:8px}#vN:empty{display:none}
+#strip{display:flex;flex-wrap:wrap;gap:6px;margin-top:18px}#strip button{width:44px;height:44px;padding:0;background:var(--c);border-color:var(--line-2)}#strip [aria-current=true]{outline:3px solid var(--ink);outline-offset:1px}#strip .known{opacity:.62}
+/* editor */
+#ed{width:min(980px,calc(100vw - 24px))}#eF{display:grid;grid-template-columns:1.1fr 1fr;gap:4px 24px;margin-top:14px}#eF label.l{display:block;font-weight:500;margin-bottom:12px}#eF .l>*{margin-top:4px;font-weight:400}#eX{min-height:240px}
+.sws{border:0;margin-bottom:12px}.sws legend{margin-bottom:6px}#eC{display:flex;flex-wrap:wrap;gap:8px}.sw{width:44px;height:44px;border-radius:10px;border:1px solid var(--line-2);background:var(--c);display:grid;cursor:pointer}.sw:has(:checked){outline:3px solid var(--ink);outline-offset:1px}.sw:focus-within{outline:3px solid var(--teal);outline-offset:2px}.sw input{opacity:0;width:100%;height:100%;min-height:0;margin:0;cursor:pointer}
+#eN{font-weight:600;min-height:26px}#eP{display:grid;gap:8px;max-height:430px;overflow:auto;align-content:start}.mini{background:var(--c);border:1px solid rgba(30,27,22,.08);border-radius:3px 10px 10px 10px;padding:10px 12px;font-size:15px;line-height:1.45;white-space:pre-line;overflow-wrap:anywhere}.mini b{display:block}
+#eF .foot{grid-column:1/-1}
+@media(max-width:760px){#eF{grid-template-columns:1fr}#eX{min-height:180px}#eP{max-height:200px}.ctl .sp{display:none}#bSpeak{order:-1;flex:1 1 100%}}
