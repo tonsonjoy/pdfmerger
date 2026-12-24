@@ -60,7 +60,7 @@ P = {
   also=['daily-tasks', 'renewals', 'edit-pdf']),
 'family-budget': dict(t='Shared Family Budget Tracker, Free | EassyOffice', img='budget', app='EassyOffice Family Budget', cat='FinanceApplication',
   d='Record household income and spending with your partner, set a monthly budget in BHD and see when you go over. Free, with export to Excel.',
-  how=('How it works', ['Create a free account, start your household and invite your partner.', 'Both of you add income and spending as it happens.', 'Set a budget for the month. Anything that goes over it is shown in red.', 'Export the month to Excel when you want to keep a copy.']),
+  how=('How it works', ['Create a free account, start your household and invite your partner.', 'Both of you add income and spending as it happens.', 'Set a budget for the month. Anything that goes over it is shown in red.', 'Under Where the money went, choose a category to see every entry in it. Add your own categories with the New button.', 'Export the month to Excel when you want to keep a copy.']),
   qa=[('Who can see our entries?', 'Only the members of your household.'), ('Which currency does it use?', 'Bahraini dinar (BHD).'), ('Is it free?', 'Yes.')],
   also=['daily-tasks', 'renewals', 'edit-pdf']),
 'features': dict(t='Why EassyOffice: Private PDF Tools, Renewals and Tasks', img='home',
