@@ -16,9 +16,10 @@
 <link rel="stylesheet" href="assets/site.css">
 <link rel="stylesheet" href="assets/work.css">
 <link rel="stylesheet" href="assets/help.css">
+<link rel="stylesheet" href="assets/lang.css"><script src="assets/lang.js"></script>
 </head>
 <body>
-<header class="bar"><a class="brand" href="/"><img src="assets/logo.svg" alt="">EassyOffice</a><nav aria-label="Main"><span class="work"><a href="renewals.html">Renewals</a><a href="daily-tasks.html" aria-current="page">Daily tasks</a><a href="memory-notes.html">Memory notes</a><a href="family-budget.html">Family Budget</a></span><span class="rest"><a href="edit-pdf.html">Edit PDF</a><a href="pdf-tools.html">PDF tools</a><a href="news/">Blogs</a><a href="how-to-use.html">How to use</a><a href="features.html">Why us</a></span></nav></header>
+<header class="bar"><a class="brand" href="/"><img src="assets/logo.svg" alt="">EassyOffice</a><nav aria-label="Main"><span class="work"><a href="renewals.html">Renewals</a><a href="daily-tasks.html" aria-current="page">Daily tasks</a><a href="memory-notes.html">Memory notes</a><a href="family-budget.html">Family Budget</a></span><span class="rest"><a href="edit-pdf.html">Edit PDF</a><a href="pdf-tools.html">PDF tools</a><a href="news/">Blogs</a><a href="how-to-use.html">How to use</a><a href="features.html">Why us</a></span></nav><button class="lang" type="button" lang="ar" aria-label="عرض الموقع بالعربية">العربية</button></header>
 <main>
 <div class="who" id="who" hidden><span id="whoN"></span><button id="set">Account</button><button id="out">Log out</button></div>
 <div id="loading" class="loading">Loading…</div>
@@ -27,9 +28,9 @@
 <section class="film" aria-labelledby="filmT"><h2 id="filmT">See how it works in under a minute</h2>
 <video controls playsinline preload="none" width="1280" height="720" poster="assets/video/daily-tasks.webp" src="assets/video/daily-tasks.mp4" aria-describedby="filmD"></video><p id="filmD">Shows how to add, repeat and tick tasks, write a note and move between days. The spoken words are on screen. <a href="how-to-use.html">See all video guides</a></p><script src="assets/film.js" defer></script></section>
 <section class="help">
-  <div><h2>How it works</h2><ol><li>Create a free account and add today’s tasks.</li><li>Set a task to repeat every day or every week if it comes back.</li><li>Tick tasks off as you finish. What is left shows up again today.</li><li>Write a note for the day. It saves while you type.</li></ol>
+  <div><h2>How it works</h2><ol><li>Create a free account and add today’s tasks. Type them, or press Record and say them.</li><li>Set a task to repeat every day or every week if it comes back.</li><li>Tick tasks off as you finish. What is left shows up again today.</li><li>Write a note for the day. It saves while you type.</li></ol>
   <h2>Also useful</h2><p class="also"><a href="memory-notes.html">Memory notes</a><a href="renewals.html">Track renewals</a><a href="family-budget.html">Family Budget</a></p></div>
-  <div><h2>Questions</h2><h3>Who can see my tasks and notes?</h3><p>Only you. They are not shared with anyone else who uses EassyOffice.</p><h3>Can I use it on my phone and my computer?</h3><p>Yes. Log in with the same email on each one.</p><h3>Is it free?</h3><p>Yes.</p></div>
+  <div><h2>Questions</h2><h3>Who can see my tasks and notes?</h3><p>Only you. They are not shared with anyone else who uses EassyOffice.</p><h3>Can I speak instead of typing?</h3><p>Yes. Press Record, choose the language you speak and talk. Your browser turns it into text, and some browsers use their own online speech service for this. EassyOffice does not keep the recording. It works in Chrome, Edge and Safari.</p><h3>Can I use it on my phone and my computer?</h3><p>Yes. Log in with the same email on each one.</p><h3>Is it free?</h3><p>Yes.</p></div>
 </section>
 <!-- help:end -->
 <section id="app" hidden>
@@ -42,5 +43,6 @@
 <script src="vendor/appwrite/sdk.js"></script>
 <script src="assets/work.js"></script>
 <script src="assets/tasks.js"></script>
+<script src="assets/voice.js"></script>
 </body>
 </html>

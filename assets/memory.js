@@ -87,7 +87,7 @@ function move(i){if(i<0||i>=cardsOf(open).length)return;const going=talk;stop();
 $('oBack').onclick=closeNote;$('oEdit').onclick=()=>edit(open);$('bPrev').onclick=()=>move(at-1);$('bNext').onclick=()=>move(at+1);
 $('bHide').onclick=()=>{hide=!hide;const going=talk;stop();drawCard();if(going)speak();};
 $('bKnow').onclick=()=>{open.k=open.k.includes(at)?open.k.filter(i=>i!==at):[...open.k,at];drawCard();saveSoon(open);};
-$('one').onkeydown=e=>{if(e.target.matches('select,input'))return;const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();move(at+d);}else if(e.key==='Escape')closeNote();};
+$('one').onkeydown=e=>{if(e.target.matches('select,input'))return;const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();move(at+(document.documentElement.dir==='rtl'?-d:d));}else if(e.key==='Escape')closeNote();};
 
 /* ---------- speak ---------- */
 const synth=window.speechSynthesis;let talk=0,turn=0,gap,voices=[];

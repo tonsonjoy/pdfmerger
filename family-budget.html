@@ -264,6 +264,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--gulf)}
 <style>#vAuth.hidden~.help,#vAuth.hidden~.film{display:none}
 /* this page uses dark blue where the rest of the site uses orange */
 .help li::marker{color:var(--pick)}.also a{background:var(--pick-bg);color:var(--gulf)}.also a:hover{background:#D3E0F2}.film p a{color:var(--pick)}.player .play svg{background:var(--gulf)}.player .play:hover svg{background:var(--pick)}.player .play:focus-visible{outline-color:var(--pick)}</style>
+<link rel="stylesheet" href="assets/lang.css"><script src="assets/lang.js"></script>
 </head>
 <body>
 <main class="wrap">
@@ -271,6 +272,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--gulf)}
 <div class="top">
   <a class="brand" href="/"><img src="assets/logo.svg" alt="" width="30" height="30" style="vertical-align:-8px;margin-right:6px">Eassy<span>Office</span><small>Family Budget</small></a>
   <div class="top-r">
+    <button class="lang" type="button" lang="ar" aria-label="عرض الموقع بالعربية">العربية</button>
     <button class="icon-btn" id="btnSound" title="Sound on" aria-label="Turn sound off">🔊</button>
     <span class="who hidden" id="whoName"></span>
     <button class="btn btn-g btn-s hidden" id="btnLogout">Log out</button>

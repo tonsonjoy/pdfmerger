@@ -17,9 +17,10 @@
 <link rel="stylesheet" href="assets/work.css">
 <link rel="stylesheet" href="assets/memory.css">
 <link rel="stylesheet" href="assets/help.css">
+<link rel="stylesheet" href="assets/lang.css"><script src="assets/lang.js"></script>
 </head>
 <body>
-<header class="bar"><a class="brand" href="/"><img src="assets/logo.svg" alt="">EassyOffice</a><nav aria-label="Main"><span class="work"><a href="renewals.html">Renewals</a><a href="daily-tasks.html">Daily tasks</a><a href="memory-notes.html" aria-current="page">Memory notes</a><a href="family-budget.html">Family Budget</a></span><span class="rest"><a href="edit-pdf.html">Edit PDF</a><a href="pdf-tools.html">PDF tools</a><a href="news/">Blogs</a><a href="how-to-use.html">How to use</a><a href="features.html">Why us</a></span></nav></header>
+<header class="bar"><a class="brand" href="/"><img src="assets/logo.svg" alt="">EassyOffice</a><nav aria-label="Main"><span class="work"><a href="renewals.html">Renewals</a><a href="daily-tasks.html">Daily tasks</a><a href="memory-notes.html" aria-current="page">Memory notes</a><a href="family-budget.html">Family Budget</a></span><span class="rest"><a href="edit-pdf.html">Edit PDF</a><a href="pdf-tools.html">PDF tools</a><a href="news/">Blogs</a><a href="how-to-use.html">How to use</a><a href="features.html">Why us</a></span></nav><button class="lang" type="button" lang="ar" aria-label="عرض الموقع بالعربية">العربية</button></header>
 <main>
 <div class="who" id="who" hidden><span id="whoN"></span><button id="set">Account</button><button id="out">Log out</button></div>
 <div id="loading" class="loading">Loading…</div>
@@ -28,9 +29,9 @@
 <section class="film" aria-labelledby="filmT"><h2 id="filmT">See how it works in under a minute</h2>
 <video controls playsinline preload="none" width="1280" height="720" poster="assets/video/memory-notes.webp" src="assets/video/memory-notes.mp4" aria-describedby="filmD"></video><p id="filmD">Shows how to paste a page, pick colours, listen with Speak, test yourself and find your notes. The spoken words are on screen. <a href="how-to-use.html">See all video guides</a></p><script src="assets/film.js" defer></script></section>
 <section class="help">
-  <div><h2>How it works</h2><ol><li>Create a free account, or log in with the one you use for Daily tasks.</li><li>Press New note and type or paste your text. Pick a colour, or a different colour for each card.</li><li>A long page is split into small cards at its headings and sentences. You choose the card size.</li><li>Press Speak to hear it. Use Hide words to test yourself, and mark the cards you know.</li></ol>
+  <div><h2>How it works</h2><ol><li>Create a free account, or log in with the one you use for Daily tasks.</li><li>Press New note and type or paste your text, or press Record a note and speak. Pick a colour, or a different colour for each card.</li><li>A long page is split into small cards at its headings and sentences. You choose the card size.</li><li>Press Speak to hear it. Use Hide words to test yourself, and mark the cards you know.</li></ol>
   <h2>Also useful</h2><p class="also"><a href="daily-tasks.html">Plan daily tasks</a><a href="renewals.html">Track renewals</a><a href="edit-pdf.html">Edit a PDF</a></p></div>
-  <div><h2>Questions</h2><h3>How long can a note be?</h3><p>Up to 30,000 characters, which is about ten printed pages.</p><h3>Which languages can it speak?</h3><p>The ones your phone or computer has a voice for. Arabic, Hindi and Malayalam work when that voice is installed.</p><h3>Who can see my notes?</h3><p>Only you. Reading aloud is done by your browser, and some browser voices work online.</p><h3>Can I choose where a card ends?</h3><p>Yes. Type --- on a line of its own and the next card starts there.</p></div>
+  <div><h2>Questions</h2><h3>Can I speak instead of typing?</h3><p>Yes. Press Record, choose the language you speak and talk. Your browser turns it into text, and some browsers use their own online speech service for this. EassyOffice does not keep the recording. It works in Chrome, Edge and Safari.</p><h3>How long can a note be?</h3><p>Up to 30,000 characters, which is about ten printed pages.</p><h3>Which languages can it speak?</h3><p>The ones your phone or computer has a voice for. Arabic, Hindi and Malayalam work when that voice is installed.</p><h3>Who can see my notes?</h3><p>Only you. Reading aloud is done by your browser, and some browser voices work online.</p><h3>Can I choose where a card ends?</h3><p>Yes. Type --- on a line of its own and the next card starts there.</p></div>
 </section>
 <!-- help:end -->
 <section id="app" hidden>
@@ -61,5 +62,6 @@
 <script src="assets/work.js"></script>
 <script src="assets/split.js"></script>
 <script src="assets/memory.js"></script>
+<script src="assets/voice.js"></script>
 </body>
 </html>

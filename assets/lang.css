@@ -1,0 +1,53 @@
+/* language button, and the right-to-left layout for Arabic */
+.ar-wait body{visibility:hidden}
+.lang{flex:none;border:1px solid #C9BCA8;background:#fff;color:#1E1B16;border-radius:8px;min-height:40px;padding:6px 14px;font:600 15px/1.2 'IBM Plex Sans Arabic','Instrument Sans',system-ui,sans-serif;cursor:pointer}
+.lang:hover{border-color:currentColor}
+@media(max-width:1180px){.bar .lang{order:0;margin-inline-start:auto}.bar nav{order:1}}
+[lang=ar]{--display:'IBM Plex Sans Arabic','Bricolage Grotesque',system-ui,sans-serif;--body:'IBM Plex Sans Arabic','Instrument Sans',system-ui,sans-serif}
+/* Arabic letters join, so any letter spacing breaks the words; the script also needs taller lines */
+html[lang=ar] *{letter-spacing:0!important}
+html[lang=ar] :is(h1,h2,h3){line-height:1.35}
+html[dir=rtl] .stories{direction:ltr}
+html[dir=rtl] :is(input,textarea):placeholder-shown{direction:rtl}
+html[dir=rtl] :is(input[type=email],input[type=password]):not(:placeholder-shown){direction:ltr;text-align:right}
+html[dir=rtl] .bar .rest{margin:0 auto 0 0}
+@media(max-width:1180px){html[dir=rtl] .bar .rest{margin:0}}
+/* home */
+html[dir=rtl] .say{margin:0 var(--side) 0 0}html[dir=rtl] .room{margin:0 0 0 var(--side)}
+@media(max-width:1000px){html[dir=rtl] .say{margin-left:var(--side)}html[dir=rtl] .room{margin:28px var(--side) 0}}
+html[dir=rtl] .newshead .cta{margin:0 auto 0 0}
+html[lang=ar] .news .newshead::before{content:"قصص جديدة"}
+/* work pages */
+html[dir=rtl] :is(.status button,th,td,.help,.film,.br){text-align:right}
+html[dir=rtl] .status button+button{border-left:0;border-right:1px solid var(--line)}
+@media(max-width:800px){html[dir=rtl] .status button:nth-child(3){border-right:0}}
+html[dir=rtl] .dacts .del{margin:0 0 0 auto}
+html[dir=rtl] .help ol{margin:0 22px 34px 0}html[dir=rtl] .help li{padding:5px 4px 5px 0}
+html[dir=rtl] :is(.errs,article ul){margin-left:0;margin-right:20px}
+html[dir=rtl] .vids h3 span{margin:0 6px 0 0}
+/* PDF tools: page numbers and file sizes keep their order; the editor keeps the original on the left */
+html[dir=rtl] .tab{border-right:0;border-left:1px solid var(--border)}html[dir=rtl] .tab:last-child{border-left:0}
+html[dir=rtl] :is(.fi-sz,.cres-row,.cres-pct,.prog-top span+span,#srl input,.stat-n){direction:ltr}html[dir=rtl] .fi-sz{text-align:right}
+html[dir=rtl] :is(#app .panes,.out-ext){direction:ltr}html[dir=rtl] .pane h2{text-align:left}
+html[dir=rtl] #del{margin:0 auto 0 0}
+/* Family Budget */
+html[dir=rtl] .top-r,html[dir=rtl] .mem .st{margin:0 auto 0 0}
+html[dir=rtl] .hero-tools{right:auto;left:20px}
+html[dir=rtl] .brand small{margin:0 8px 0 0}
+html[dir=rtl] .wrap select{padding:11px 13px 11px 34px;background-position:12px 52%,17px 52%}html[dir=rtl] .wrap .filters select{padding:8px 12px 8px 32px}
+html[dir=rtl] .copt select{background-image:none}
+html[dir=rtl] :is(.tx-a,.fig-n,.mem .st>span,.lr-t b){direction:ltr;unicode-bidi:isolate}html[dir=rtl] .fig-n{text-align:right}
+html[dir=rtl] .tag-over{margin:0 8px 0 0}html[dir=rtl] .day{margin:16px 4px 6px 0}
+html[dir=rtl] .tx.over::before{left:auto;right:-1px}
+html[dir=rtl] .pearl svg{direction:ltr}
+@media(max-width:820px){html[dir=rtl] .fig-n{text-align:center}}
+@media(max-width:480px){.top .brand small{display:none}.top .btn{white-space:nowrap}.top,.top-r{gap:6px}.top .btn,.top .lang{padding-inline:9px}}
+/* record instead of typing */
+.rec{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px}
+#dn+.rec{margin:10px 0 0}
+.rec .vlang{width:auto;min-width:118px}
+.recb{display:inline-flex;align-items:center;gap:8px}.recb svg{width:18px;height:18px;flex:none}
+.recb[aria-pressed=true]{background:#B4233F!important;border-color:#B4233F!important;color:#fff!important}
+.recb[aria-pressed=true] svg{animation:hear 1.2s ease-in-out infinite}@keyframes hear{50%{opacity:.35}}
+.rec p{flex:1 1 220px;font-size:15px;line-height:1.45;color:#5A5247;margin:0}.rec p:empty{display:none}.rec p.bad{color:#B4233F}
+@media(prefers-reduced-motion:reduce){.recb svg{animation:none!important}}
