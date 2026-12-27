@@ -1,0 +1,7 @@
+/* Movement shared by the home page and the Blogs pages (used by motion.js) */
+.w,.name span{display:inline-block;white-space:pre}.name{display:inline-block}
+.brand img{transform-origin:50% 60%}main{overflow-x:clip}
+.story img{transition:scale .5s cubic-bezier(.2,.8,.2,1)}.story:hover img{scale:1.025}
+@media(prefers-reduced-motion:no-preference){.alive .brand img{animation:pop-in .9s cubic-bezier(.3,1.5,.5,1) backwards}}
+@media(prefers-reduced-motion:reduce){.story img{transition:none}.story:hover img{scale:none}}
+@keyframes pop-in{from{opacity:0;scale:.3;rotate:-50deg}}

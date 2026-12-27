@@ -13,7 +13,7 @@ Rules for stories
 - Never copy photos. `art` is one of our own drawings in `news/art`: apps, aviation, banking, cars, chips, cyber, energy, jobs, markets, property, retail, shipping. Pick the closest; avoid the one used the day before.
 - `title` up to 75 characters, `summary` up to 130. `matters` is one practical lesson for an office or small business.
 - Do not repeat a company or story already on the Blogs page.
-- Drawings come from `src/art3d.js`, in the site's warm theme colours.
+- Drawings come from `src/art3d.js`, in the site's navy and sky colours.
 
 Older daily news pages stay online under "Earlier news" on the Blogs page.
 

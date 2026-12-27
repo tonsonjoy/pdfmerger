@@ -1,0 +1,61 @@
+/* The tool drum: covers on an endless wheel, in place of the old drawer */
+.home .hero{display:block;height:min(100svh,1000px);min-height:640px;padding:0;margin-bottom:0;overflow:hidden;overflow:clip}
+.home .say{position:absolute;top:50%;left:var(--side);transform:translateY(-50%);width:min(44%,640px);margin:20px 0 0;padding:0}
+.home .room{position:static;margin:0;display:block}
+#drum{position:absolute;inset:0;perspective:calc(1510px*var(--k,1));perspective-origin:68% 50%;cursor:grab;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+#drum.held{cursor:grabbing}
+#drum .axis,#drum .wheel{position:absolute;width:0;height:0;transform-style:preserve-3d}
+#drum .axis{left:68%;top:50%}
+.plate{position:absolute;display:block;width:calc(282px*var(--k,1));height:calc(282px*var(--k,1));left:calc(-141px*var(--k,1));top:calc(-141px*var(--k,1));
+  transform:rotateX(var(--turn)) translateZ(calc(698px*var(--k,1)));backface-visibility:hidden;-webkit-backface-visibility:hidden;text-decoration:none;cursor:inherit}
+.plate:not(.back){cursor:pointer}.held .plate{cursor:grabbing}
+.plate.back{transform:rotateX(var(--turn)) translateZ(calc(698px*var(--k,1))) rotateX(180deg);pointer-events:none}
+.plate svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.plate strong{position:absolute;inset-inline:calc(22px*var(--k,1));bottom:calc(18px*var(--k,1));font:700 calc(27px*var(--k,1))/1.1 var(--display);letter-spacing:-.4px}
+.home #tags{position:absolute;inset-inline-end:var(--side);top:50%;transform:translateY(-50%);margin-top:20px;display:flex;flex-direction:column;align-items:flex-start;gap:0;z-index:3;width:max-content;max-width:none}
+.home #tags a{background:none;box-shadow:none;border-radius:8px;min-height:40px;padding:6px 12px;font-size:16px;color:var(--ink-2)}
+.home #tags a::before{content:"";width:0;height:2px;border-radius:2px;background:var(--teal);transition:width .3s,margin .3s}
+.home #tags a:is(.on,:hover){color:var(--teal);background:none}
+.home #tags a.on::before{width:18px;margin-inline-end:9px}
+@media(min-width:1001px){.home .bar{pointer-events:none}.home .bar>*{pointer-events:auto}.home .bar nav{pointer-events:none}.home .bar nav span{background:#fff;pointer-events:auto}}
+@media(min-width:1001px) and (max-width:1240px){.home .say{width:42%}.home .ctas{grid-template-columns:1fr 1fr}.home #tags a{font-size:14px;padding:6px 8px;min-height:36px}#drum{perspective-origin:66% 50%}#drum .axis{left:66%}}
+@media(max-width:1000px){
+  .home .hero{height:auto;min-height:0;max-height:none;padding:112px 0 32px}
+  .home .say{position:relative;top:auto;left:auto;transform:none;width:auto;margin:0 var(--side)}
+  #drum{position:relative;inset:auto;height:min(130vw,600px);margin-top:20px;perspective-origin:50% 50%;overflow:hidden;overflow:clip}#drum .axis{left:50%}
+  .home #tags{position:static;transform:none;flex-flow:row wrap;justify-content:center;gap:8px;width:auto;margin:20px var(--side) 0}
+  .home #tags a{background:#fff;color:var(--ink);font-size:14px;min-height:44px}.home #tags a:is(.on,:hover){background:#fff}
+}
+/* Arabic: words on the right, drum and list on the left */
+html[dir=rtl] .home .say{left:auto;right:var(--side);margin:20px 0 0}html[dir=rtl] .home .room{margin:0}
+@media(min-width:1001px){html[dir=rtl] #drum{perspective-origin:32% 50%}html[dir=rtl] #drum .axis{left:32%}}
+@media(max-width:1000px){html[dir=rtl] .home .say{right:auto;margin:0 var(--side)}}
+@media(prefers-reduced-motion:reduce){.home #tags a{transition:none}}
+@media(max-width:1000px){#drum{-webkit-mask:linear-gradient(transparent,#000 28px calc(100% - 28px),transparent);mask:linear-gradient(transparent,#000 28px calc(100% - 28px),transparent)}}
+
+/* ===== Colours: page, ink, accent, and the twelve covers ===== */
+.home .side.ren{background:var(--s0)}.home .side.day{background:var(--s1)}.home .side.mem{background:var(--s2)}.home .side{background:var(--s3)}
+.home .side p{color:var(--ink-2)}.home .pdf li a:hover{background:var(--mist)}
+.home .news{background:var(--ink)}.home .news .newshead p,.home .news .sum{color:#ffffffc4}
+.home .news .newshead .cta{color:var(--ink)}.home .news .newshead .cta:hover{background:var(--c-hi)}
+body.home{--page:#EDF2F8;--wall:#EDF2F8;--ink:#12213A;--ink-2:#4A5A72;--line:#D3DDE9;--line-2:#B4C4D6;--teal:#1D4F91;--teal-dk:#163D70;--mist:#DCE8F6;--moon:#9CC9F2;--c-hi:#9CC9F2;--c-s:#D5E1EE;--c-l:#AFC2D7;--c-t:#DCE8F6;--c-b:#2C4A70;--c0:#24406B;--c1:#1D4F91;--c2:#BFD8F2;--c3:#12213A;--c4:#F3CD62;--c5:#3F7484;--c6:#163D70;--c7:#D3DEEA;--c8:#5661A8;--c9:#0F6B78;--c10:#9CC9F2;--c11:#FFFFFF;--s0:#D9E7F6;--s1:#D9ECEC;--s2:#E1E3F5;--s3:#FBEFC9}
+/* ===== Life on the page (motion.js): opening movement, floating bar, gentle hovers ===== */
+.home main{overflow-x:clip}.home .news{z-index:1}
+@media(min-width:1181px){
+  .home .bar{position:fixed;z-index:20}
+  .home .brand{background:transparent;border-radius:11px;padding:5px 14px 5px 8px;margin-inline-start:-8px;transition:background .3s,box-shadow .3s}
+  .home .bar :is(.work,.rest,.lang){transition:box-shadow .3s}
+  .home .scrolled .brand{background:#fff}.home .scrolled :is(.brand,.work,.rest,.lang){box-shadow:0 8px 24px -12px rgba(18,33,58,.45)}
+}
+.home :is(.side,.notes li){transition:translate .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
+.home :is(.side,.notes li):hover{translate:0 -6px;box-shadow:0 18px 34px -20px rgba(18,33,58,.5)}
+@media(prefers-reduced-motion:no-preference){
+  .alive .say h1 .w{animation:roll-in .95s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(.12s + var(--i)*.09s)}
+  .alive .say p{animation:float-in .9s cubic-bezier(.2,.8,.2,1) .65s backwards}
+  .alive .bar nav span,.alive .bar .lang{animation:drop-in .8s cubic-bezier(.2,.8,.2,1) .2s backwards}
+  .alive #tags a{animation:float-in .7s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(.5s + var(--n,0)*.045s)}
+}
+@media(prefers-reduced-motion:reduce){.home :is(.side,.notes li){transition:none}.home :is(.side,.notes li):hover{translate:none}}
+@keyframes roll-in{from{opacity:0;translate:0 .7em;rotate:x -85deg}}
+@keyframes float-in{from{opacity:0;translate:0 18px}}
+@keyframes drop-in{from{opacity:0;translate:0 -24px}}

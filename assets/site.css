@@ -1,7 +1,7 @@
 /* Shared look: the same paper, ink and teal on every page */
 :root{
-  --page:#EFE9DF;--paper:#fff;--ink:#1E1B16;--ink-2:#5A5247;--line:#DDD3C3;--line-2:#C9BCA8;
-  --teal:#C2410C;--teal-dk:#9A3412;--mist:#F6E3D3;--moon:#F7D774;--red:#B4233F;
+  --page:#EDF2F8;--paper:#fff;--ink:#12213A;--ink-2:#4A5A72;--line:#D3DDE9;--line-2:#B4C4D6;
+  --teal:#1D4F91;--teal-dk:#163D70;--mist:#DCE8F6;--moon:#F7D774;--red:#B4233F;
   --side:clamp(16px,3vw,72px);
   --display:'Bricolage Grotesque',system-ui,sans-serif;--body:'Instrument Sans',system-ui,sans-serif;
 }

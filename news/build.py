@@ -41,6 +41,7 @@ def page(title, desc, path, body, extra=''):
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/site.css">
 <link rel="stylesheet" href="../assets/news.css">
+<link rel="stylesheet" href="../assets/motion.css">
 </head>
 <body>
 <header class="bar"><a class="brand" href="/"><img src="../assets/logo.svg" alt="">EassyOffice</a>
@@ -49,6 +50,7 @@ def page(title, desc, path, body, extra=''):
 {body}
 </main>
 <footer><p>Stories are written by EassyOffice with the help of AI, from the sources linked on each page. Pictures are our own drawings. Spotted a mistake? <a href="mailto:mediafarmingspace@gmail.com">Tell us</a>.</p></footer>
+<script src="../assets/motion.js" defer></script>
 </body>
 </html>
 '''

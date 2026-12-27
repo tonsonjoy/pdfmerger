@@ -13,6 +13,6 @@
 .found input[type=range]{width:140px;height:24px}
 #stage{cursor:pointer}#stage.arm{cursor:crosshair;touch-action:none}#stage canvas{-webkit-user-drag:none;user-select:none}
 #marks i.off{opacity:.35}
-#marks i{position:absolute;left:0;top:0;pointer-events:none;outline:2px solid var(--teal);outline-offset:2px;background:rgba(194,65,12,.1)}
+#marks i{position:absolute;left:0;top:0;pointer-events:none;outline:2px solid var(--teal);outline-offset:2px;background:rgba(29,79,145,.1)}
 .note{font-size:16px!important}
 @media(max-width:800px){.found{padding:14px}.found label{grid-template-columns:22px 1fr}.found label span{grid-column:2}}

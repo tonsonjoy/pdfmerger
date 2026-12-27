@@ -1,6 +1,6 @@
 /* language button, and the right-to-left layout for Arabic */
 .ar-wait body{visibility:hidden}
-.lang{flex:none;border:1px solid #C9BCA8;background:#fff;color:#1E1B16;border-radius:8px;min-height:40px;padding:6px 14px;font:600 15px/1.2 'IBM Plex Sans Arabic','Instrument Sans',system-ui,sans-serif;cursor:pointer}
+.lang{flex:none;border:1px solid #B4C4D6;background:#fff;color:#12213A;border-radius:8px;min-height:40px;padding:6px 14px;font:600 15px/1.2 'IBM Plex Sans Arabic','Instrument Sans',system-ui,sans-serif;cursor:pointer}
 .lang:hover{border-color:currentColor}
 @media(max-width:1180px){.bar .lang{order:0;margin-inline-start:auto}.bar nav{order:1}}
 [lang=ar]{--display:'IBM Plex Sans Arabic','Bricolage Grotesque',system-ui,sans-serif;--body:'IBM Plex Sans Arabic','Instrument Sans',system-ui,sans-serif}
@@ -49,5 +49,5 @@ html[dir=rtl] .pearl svg{direction:ltr}
 .recb{display:inline-flex;align-items:center;gap:8px}.recb svg{width:18px;height:18px;flex:none}
 .recb[aria-pressed=true]{background:#B4233F!important;border-color:#B4233F!important;color:#fff!important}
 .recb[aria-pressed=true] svg{animation:hear 1.2s ease-in-out infinite}@keyframes hear{50%{opacity:.35}}
-.rec p{flex:1 1 220px;font-size:15px;line-height:1.45;color:#5A5247;margin:0}.rec p:empty{display:none}.rec p.bad{color:#B4233F}
+.rec p{flex:1 1 220px;font-size:15px;line-height:1.45;color:#4A5A72;margin:0}.rec p:empty{display:none}.rec p.bad{color:#B4233F}
 @media(prefers-reduced-motion:reduce){.recb svg{animation:none!important}}
