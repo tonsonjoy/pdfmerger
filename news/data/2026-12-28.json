@@ -1,0 +1,23 @@
+[
+ {
+  "slug": "juicero-hand-squeeze",
+  "kind": "blog",
+  "art": "juicero-hand-squeeze",
+  "alt": "Drawing of a white Wi-Fi juice press on a kitchen counter beside two hands squeezing a juice pack with a QR code, a price tag cut from $699 to $399, a money bag marked $120M and a receipt stamped REFUND, 90 DAYS",
+  "title": "From the failure files: Juicero, the $400 juicer you could beat by hand",
+  "summary": "A Wi-Fi juice press backed by about $120 million closed in 2017, months after a video showed its packs could be squeezed by hand.",
+  "body": [
+   "Juicero was a start-up founded by Doug Evans. Its idea was a kitchen press, connected to Wi-Fi, that pressed juice out of sealed packs of chopped fruit and vegetables. Each pack cost about $5 to $7, and the press read a QR code on it so it could turn away packs that were past their date.",
+   "The press went on sale in spring 2016 for $699 and was said to push on the packs with 8,000 pounds of force. Investors such as Google Ventures and Kleiner Perkins, along with Campbell Soup, put in about $120 million. After a Black Friday price test, the company cut the price to $399 in January 2017, 12 to 18 months sooner than it had planned.",
+   "Then in April 2017 Bloomberg showed in a video that the packs could simply be squeezed by hand, with no machine at all. The idea that buyers had paid hundreds of dollars for a step they could do themselves was hard to shake off.",
+   "On 1 September 2017 Juicero stopped making and selling the press and its packs. It offered every owner a refund for 90 days, until 1 December, sent subscribers one last delivery, and said it would look for a buyer that already had a national fresh-food supply chain."
+  ],
+  "matters": "Before paying for a costly machine or app, check whether a simple, cheap way already does the job almost as well.",
+  "sources": [
+   ["TechCrunch: RIP Juicero, the $400 venture-backed juice machine", "https://techcrunch.com/2017/09/01/rip-juicero-the-400-venture-backed-juice-machine/"],
+   ["Fortune: Juicero cuts the price of its juicer", "https://fortune.com/2017/01/17/juicero-juicer-price-cut/"],
+   ["Dezeen: Company behind the Juicero machine shuts down", "https://www.dezeen.com/2017/09/05/yves-behar-fuseproject-hard-pressed-juicero-machine-pulled-from-sale/"],
+   ["Axios: Juicero is shutting down", "https://www.axios.com/wi-fi-juice-maker-juicero-is-shutting-down-2480399093.html"]
+  ]
+ }
+]
