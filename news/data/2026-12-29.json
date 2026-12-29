@@ -1,0 +1,35 @@
+[
+ {
+  "slug": "dell-goes-private-and-back",
+  "kind": "blog",
+  "art": "dell-goes-private-and-back",
+  "alt": "Drawing of a dark desktop computer tower with a gold padlock and a hanging PRIVATE sign, a clipboard with a falling PC SALES chart, stacks of gold coins, a chain leading to a weight marked DEBT, a calendar reading 5 YEARS, and a dotted arrow to a round green door marked PUBLIC",
+  "title": "Case study: Dell's $24.9 billion trip off the stock market and back",
+  "summary": "In 2013 Michael Dell bought his PC company back from investors so it could change in private. Five years later it returned.",
+  "body": [
+   "By early 2013 Dell had a problem. PC sales were shrinking, the company had largely missed the move to mobile devices, and its profits had fallen for seven quarters in a row. On 5 February that year, founder Michael Dell and the private equity firm Silver Lake offered to buy out the public shareholders at $13.65 a share.",
+   "Some big investors said that was too cheap. Carl Icahn led the opposition, put forward his own plan and kept the fight going for months. Michael Dell raised his offer, the board changed its voting rules, and shareholders finally said yes on 12 September 2013. The deal closed on 29 October at $13.75 a share in cash plus a 13-cent dividend, about $24.9 billion in all.",
+   "Out of the public eye, Dell no longer had to report results every three months, and it could turn from mainly selling PCs towards IT gear and services for businesses. In 2016 it went further and bought the storage firm EMC for $67 billion, then the biggest tech takeover ever. Most of it was paid in cash, and Dell's debt nearly tripled.",
+   "On 11 December 2018 holders of a special Dell share linked to VMware, part of EMC, approved a $23.9 billion deal that opened the way back to the New York Stock Exchange under the ticker DELL. Icahn had fought this plan too, but dropped his case after Dell raised its offer from about $109 to about $120 a share."
+  ],
+  "matters": "Taking time out from outside pressure can help a business change direction, but borrowing to do it leaves a large debt to manage for years.",
+  "sources": [
+   [
+    "Phys.org (AFP): Dell completes deal to go private",
+    "https://phys.org/news/2013-10-dell-private.html"
+   ],
+   [
+    "eWeek: Michael Dell completes $24.9 billion buyout of namesake company",
+    "https://www.eweek.com/blogs/first-read/michael-dell-completes-24-9-billion-buyout-of-namesake-company/"
+   ],
+   [
+    "Fortune: Michael Dell wins vote to relist on the NYSE",
+    "https://fortune.com/2018/12/11/dell-technologies-founder-michael-dell-wins-vote-to-relist-computer-and-software-company-on-nyse"
+   ],
+   [
+    "Data Center Knowledge: Dell to return to the stock market five years after buyout",
+    "https://www.datacenterknowledge.com/data-center-chips/dell-to-return-to-the-stock-market-five-years-after-buyout"
+   ]
+  ]
+ }
+]
