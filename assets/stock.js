@@ -2,8 +2,9 @@
    worked out from them. Two people can add movements at once without undoing each other's.
    Value uses weighted average cost. Companies, people and reading Excel are in company.js. */
 const NEAR=60,MAIN='Main store',ANY='',NODATE='none';
-const UNITS=['pcs','box','pack','bottle','vial','tube','pair','roll','set','kg','litre'],WHY=['Used','Sold','Damaged or expired','Returned to supplier','Other'];
-let items=[],moves=[],S={},st='all',cur=null,T=iso(new Date());
+const PARTIES='stockparties',NEWP='+new';
+const UNITS=['pcs','box','pack','bottle','vial','tube','pair','roll','set','kg','litre'],WHY=['Damaged or expired','Returned to supplier','Lost','Used here','Other'];
+let items=[],moves=[],parties=[],S={},st='all',cur=null,T=iso(new Date());
 const R=n=>Math.round(n*1000)/1000,qty=n=>R(n).toLocaleString('en-GB',{maximumFractionDigits:3}),bd=n=>n.toLocaleString('en-GB',{minimumFractionDigits:3,maximumFractionDigits:3});
 const withUnit=(n,i)=>qty(n)+(i.unit?' '+i.unit:'');
 
@@ -13,11 +14,12 @@ async function every(col){ // the movement list grows, so read it in large pages
   for(;;){const r=await db.listDocuments(CONFIG.db,col,[Query.limit(1000),...(after?[Query.cursorAfter(after)]:[])]);if(!r.documents.length)return out;out.push(...r.documents);after=r.documents.at(-1).$id;}
 }
 async function pull(){
-  const[full,a,b]=await Promise.all([loadCos(),every(CONFIG.stock),every(CONFIG.moves)]);cos=full;
+  const[full,a,b,c]=await Promise.all([loadCos(),every(CONFIG.stock),every(CONFIG.moves),every(PARTIES)]);cos=full;parties=c.filter(byEditor);
   items=a.filter(byEditor);const at=new Map(items.map(i=>[i.$id,i.teamId]));moves=b.filter(m=>byEditor(m)&&at.get(m.itemId)===m.teamId);
 }
 
-/* ---------- what is left: S[itemId]={qty,cost,locs:{name:[{exp,q}]}} ---------- */
+/* ---------- what is left: {itemId:{qty,cost,locs:{name:[{exp,q}]}}}. cost is the average purchase cost of one unit.
+   Each movement also gets $v, its value at purchase cost. ---------- */
 const tidy=l=>{for(let k=l.length;k--;)if(!l[k].q)l.splice(k,1);};
 function put(l,exp,q){
   const owed=l.find(x=>x.q<0);if(owed&&q>0){const u=Math.min(q,-owed.q);owed.q=R(owed.q+u);q=R(q-u);} // stock that went out before it was booked in
@@ -29,17 +31,20 @@ function take(l,q,exp,day){ // the chosen batch, then nearest expiry, then undat
   if(q>0){const o=l.find(x=>x.q<0);if(o)o.q=R(o.q-q);else l.push({exp:'',q:-q});got.push(['',q]);}tidy(l);return got;
 }
 const locOf=(s,n)=>{const k=Object.keys(s.locs).find(x=>low(x)===low(n))||n;return s.locs[k]||(s.locs[k]=[]);};
-function work(){
-  S={};for(const i of items)S[i.$id]={qty:0,cost:null,locs:{}};
+function calc(list){
+  const S={};for(const i of items)S[i.$id]={qty:0,cost:null,locs:{}};
   const order=(a,b)=>a.date.localeCompare(b.date)||a.$createdAt.localeCompare(b.$createdAt)||a.$id.localeCompare(b.$id);
-  for(const m of moves.sort(order)){
-    const s=S[m.itemId],l=locOf(s,m.loc),n=m.qty;
-    if(m.kind==='in'){const had=s.cost==null?0:Math.max(0,s.qty);if(m.cost!=null)s.cost=(had*(s.cost||0)+n*m.cost)/(had+n);put(l,m.exp||'',n);s.qty=R(s.qty+n);}
-    else if(m.kind==='out'){take(l,n,m.exp,m.date);s.qty=R(s.qty-n);}
+  const add=(s,n,paid,cost)=>{if(cost==null)return;const had=s.cost==null?0:Math.max(0,s.qty);s.cost=(had*(s.cost||0)+paid*cost)/(had+n);}; // free units bring the average down
+  for(const m of list.sort(order)){
+    const s=S[m.itemId],l=locOf(s,m.loc),n=m.qty,paid=n-(m.free||0);
+    if(m.kind==='in'){add(s,n,paid,m.cost);m.$v=m.cost==null?null:paid*m.cost;put(l,m.exp||'',n);s.qty=R(s.qty+n);}
+    else if(m.kind==='out'){m.$v=s.cost==null?null:n*s.cost;take(l,n,m.exp,m.date);s.qty=R(s.qty-n);}
     else if(m.kind==='move'){const to=locOf(s,m.to);for(const[e,q]of take(l,n,m.exp,m.date))put(to,e,q);}
-    else{if(n>0)put(l,m.exp===NODATE?'':m.exp||(l.length===1?l[0].exp:''),n);else if(n<0)take(l,-n,m.exp,m.date);s.qty=R(s.qty+n);}
+    else{if(n>0)add(s,n,n,m.cost);if(n>0)put(l,m.exp===NODATE?'':m.exp||(l.length===1?l[0].exp:''),n);else if(n<0)take(l,-n,m.exp,m.date);s.qty=R(s.qty+n);}
   }
+  return S;
 }
+const work=()=>{S=calc(moves);};
 const lots=(i,loc)=>Object.entries(S[i.$id].locs).filter(([k])=>!loc||low(k)===low(loc)).flatMap(([k,l])=>l.map(x=>({...x,loc:k})));
 const sum=l=>R(l.reduce((a,x)=>a+x.q,0)),here=(i,loc)=>sum(lots(i,loc));
 const level=i=>{const q=S[i.$id].qty;return q<=0?'x':i.min>0&&q<=i.min?'s':'ok';};
@@ -56,7 +61,7 @@ function visible(){const c=$('fCo').value,l=$('fLoc').value,g=$('fCat').value,q=
 const shown=b=>b.filter(fits[st]).sort((a,b)=>a.name.localeCompare(b.name));
 function draw(){
   work();opts($('fCo'),pairs(cos),$('fCo').value,'All companies');opts($('fLoc'),places($('fCo').value),$('fLoc').value,'All locations');opts($('fCat'),cats(),$('fCat').value,'All categories');
-  $('first').hidden=cos.length>0;$('work').hidden=!cos.length;document.querySelectorAll('.ed').forEach(b=>b.hidden=!edits().length);$('xl').hidden=!cos.length;
+  $('first').hidden=cos.length>0;$('work').hidden=!cos.length;document.querySelectorAll('.ed').forEach(b=>b.hidden=!edits().length);$('xl').hidden=$('rep').hidden=!cos.length;
   const base=visible(),loc=$('fLoc').value;
   $('status').replaceChildren(...[['x','Out of stock'],['s','Low stock'],['e','Expired, or expires in 60 days'],['all','All items']].map(([k,l])=>el('button',{className:k==='e'?'s':k,ariaPressed:String(st===k),onclick(){st=k;draw();}},el('b',{textContent:base.filter(fits[k]).length}),el('span',{textContent:l}))));
   const rows=shown(base);$('worth').replaceChildren();
@@ -67,8 +72,8 @@ function draw(){
     tb.append(el('tr',{className:v},el('td',{},el('strong',{textContent:i.name}),el('small',{translate:false},[i.code,i.category].filter(Boolean).join(', '))),el('td',{'data-l':'Company'},co(i.teamId).name),
       el('td',{className:'num','data-l':'In stock'},el('span',{className:'tag'},withUnit(n,i)),...(v==='ok'?[]:[el('small',{textContent:v==='x'?'Out of stock':'Low stock'})])),
       el('td',{className:'num '+(!x?'':d<0?'x':d<=NEAR?'s':''),'data-l':'Next expiry'},...(x?[showDate(x.exp),...(d<=NEAR?[el('small',{textContent:spell(d)})]:[])]:['None'])),
-      el('td',{className:'num','data-l':'Value (BD)'},c==null?(n>0?'No cost':bd(0)):bd(Math.max(0,n)*c)),
-      el('td',{},el('div',{className:'rowacts'},...(ed?[el('button',{textContent:'Stock in',ariaLabel:'Stock in: '+i.name,onclick:()=>move(i,'in')}),el('button',{textContent:'Stock out',ariaLabel:'Stock out: '+i.name,onclick:()=>move(i,'out')})]:[]),el('button',{textContent:'Details',ariaLabel:'Details: '+i.name,onclick:()=>details(i)})))));
+      el('td',{className:'num','data-l':'Value (BD)'},c==null?(n>0?'No cost':bd(0)):bd(Math.max(0,n)*c),...(c==null?[]:[el('small',{textContent:`${bd(c)} each`})])),
+      el('td',{},el('div',{className:'rowacts'},...(ed?[el('button',{textContent:'Purchase',ariaLabel:'Purchase: '+i.name,onclick:()=>entry('in',i)}),el('button',{textContent:'Sell',ariaLabel:'Sell: '+i.name,onclick:()=>entry('out',i)})]:[]),el('button',{textContent:'Details',ariaLabel:'Details: '+i.name,onclick:()=>details(i)})))));
   }
   $('worth').append(el('span',{textContent:'Stock value of this list'}),' ',el('b',{textContent:'BD '+bd(total)}),...(blind?[' ',el('small',{textContent:`${blind} item${blind===1?' has':'s have'} no cost yet`})]:[]));
   $('list').replaceChildren(el('table',{},el('thead',{},el('tr',{},...['Item','Company','In stock','Next expiry','Value (BD)',''].map(t=>el('th',{textContent:t})))),tb));
@@ -102,7 +107,7 @@ $('form').onsubmit=async e=>{
   e.preventDefault();const b=$('form').querySelector('.main'),t=k=>$(k).value.trim(),old=cur,v={teamId:$('iCo').value,name:t('iName'),code:t('iCode'),category:t('iCat'),unit:t('iUnit'),min:$('iMin').value===''?null:+$('iMin').value,supplier:t('iSup'),notes:t('iN')};
   if(!v.name){$('iErr').textContent='Enter a name.';return;}if(twin(v.teamId,v.name,v.code,old)){$('iErr').textContent='An item with that name and code is already in this company.';return;}
   b.disabled=true;let r;try{r=await saveItem(v,old);$('dlg').close();draw();}catch(x){$('iErr').textContent=why(x);}b.disabled=false;if(!r)return;
-  if(old){say('Saved.');if($('det').open)details(r);}else{say('Item added. Now enter how many you have.');move(r,'in');}
+  if(old){say('Saved.');if($('det').open)details(r);}else{say('Item added. Now count how many you have.');move(r,'count');}
 };
 $('iX').onclick=()=>$('dlg').close();$('addItem').onclick=()=>edit();
 $('iDel').onclick=async()=>{
@@ -113,49 +118,177 @@ $('iDel').onclick=async()=>{
 };
 
 /* ---------- stock in, stock out, transfer, count ---------- */
-let kind='in',mi=null;
-const KIND={in:'Stock in',out:'Stock out',move:'Transfer',count:'Count'};
+let kind='count',mi=null;
+const KIND={in:'Purchase',out:'Sold',off:'Write off',move:'Transfer',count:'Count'},kindOf=m=>m.kind==='out'&&!m.party?KIND.off:KIND[m.kind]||m.kind;
 function move(i,k){
   mi=i;$('mErr').textContent='';$('mF').reset();$('mD').value=$('mD').max=T;opts($('mW'),WHY,WHY[0]);
   const l=lots(i).filter(x=>x.q>0),p=places(i.teamId);fill('locL',p.length?p:[MAIN]);$('mL').value=$('fLoc').value||l[0]?.loc||p[0]||MAIN;kindIs(k);$('mv').showModal();$('mQ').focus();
 }
 function kindIs(k){
-  kind=k;$('mT').textContent=mi.name;$('mErr').textContent='';$('mK').replaceChildren(...Object.entries(KIND).map(([a,t])=>el('button',{type:'button',ariaPressed:String(a===k),onclick:()=>kindIs(a)},t)));
+  kind=k;$('mT').textContent=mi.name;$('mErr').textContent='';$('mK').replaceChildren(...['count','move','off'].map(a=>el('button',{type:'button',ariaPressed:String(a===k),onclick:()=>kindIs(a)},KIND[a])));
   $('mQL').textContent=k==='count'?'Quantity you counted':'Quantity';$('mQ').min=k==='count'?0:.001;$('mLL').textContent=k==='move'?'From location':'Location';
-  const on={mToB:k==='move',mEB:k==='in',mCB:k==='in',mWB:k==='out'};for(const[a,v]of Object.entries(on))$(a).hidden=!v;$('mTo').required=k==='move';left();
+  $('mToB').hidden=k!=='move';$('mWB').hidden=k!=='off';$('mCB').hidden=k!=='count';$('mTo').required=k==='move';left();
 }
-function left(){ // what is there now, and which batches can be picked
-  const l=lots(mi,$('mL').value.trim()||' ').filter(x=>x.q>0).sort((a,b)=>(a.exp||'9')<(b.exp||'9')?-1:1),keep=$('mB').value;
-  $('mH').textContent=$('mL').value.trim()?`In this location now: ${withUnit(here(mi,$('mL').value.trim()),mi)}`:'';
-  const pick=kind!=='in'&&l.some(x=>x.exp)&&(kind!=='count'||l.length>1);$('mBB').hidden=!pick;
-  opts($('mB'),[[ANY,kind==='count'?'All stock here':'Nearest expiry first'],...l.map(x=>[x.exp||NODATE,(x.exp?`Expires ${showDate(x.exp)}`:'No expiry date')+` (${qty(x.q)})`])],pick?keep:ANY);
+function batches(sel,i,loc,first){ // choices for which expiry date to take; hidden when there is nothing to choose
+  const l=lots(i,loc||' ').filter(x=>x.q>0).sort((a,b)=>(a.exp||'9')<(b.exp||'9')?-1:1),keep=sel.value;
+  opts(sel,[[ANY,first],...l.map(x=>[x.exp||NODATE,(x.exp?`Expires ${showDate(x.exp)}`:'No expiry date')+` (${qty(x.q)})`])],keep);return l;
+}
+function left(){
+  const loc=$('mL').value.trim();$('mH').textContent=loc?`In this location now: ${withUnit(here(mi,loc),mi)}`:'';
+  const l=batches($('mB'),mi,loc,kind==='count'?'All stock here':'Nearest expiry first'),pick=l.some(x=>x.exp)&&(kind!=='count'||l.length>1);$('mBB').hidden=!pick;if(!pick)$('mB').value=ANY;
+  $('mEB').hidden=kind!=='count'||l.length>0;
 }
 $('mF').addEventListener('input',()=>{$('mErr').textContent='';});$('mL').oninput=left;$('mX').onclick=()=>$('mv').close();
+const placeName=(team,n)=>places(team).find(x=>low(x)===low(n))||n;
 $('mF').onsubmit=async e=>{
-  e.preventDefault();const bad=t=>{$('mErr').textContent=t;},t=k=>$(k).value.trim(),name=n=>places(mi.teamId).find(x=>low(x)===low(n))||n,i=mi,k=kind;
-  const loc=name(t('mL')),to=name(t('mTo')),q=R(+$('mQ').value),b=$('mBB').hidden?ANY:$('mB').value,all=lots(i,loc),has=b?sum(all.filter(x=>x.q>0&&x.exp===(b===NODATE?'':b))):sum(all);
+  e.preventDefault();const bad=t=>{$('mErr').textContent=t;},t=k=>$(k).value.trim(),i=mi,k=kind;
+  const loc=placeName(i.teamId,t('mL')),to=placeName(i.teamId,t('mTo')),q=R(+$('mQ').value),b=$('mBB').hidden?ANY:$('mB').value,all=lots(i,loc),has=b?sum(all.filter(x=>x.q>0&&x.exp===(b===NODATE?'':b))):sum(all);
   if(!loc){bad('Enter a location.');return;}if(!(q>0)&&k!=='count'){bad('Enter a quantity above zero.');return;}
   if($('mD').value>T){bad('The date cannot be in the future.');return;}
-  if((k==='out'||k==='move')&&q>has){bad(`Only ${withUnit(Math.max(0,has),i)} there. Change the quantity, or use Count if the stock is wrong.`);return;}
+  if(k!=='count'&&q>has){bad(`Only ${withUnit(Math.max(0,has),i)} there. Change the quantity, or use Count if the stock is wrong.`);return;}
   if(k==='move'&&low(loc)===low(to)){bad('Choose two different locations.');return;}
-  const v={kind:k,loc,date:$('mD').value,qty:q,note:t('mN'),exp:b};
-  if(k==='in'){v.exp=$('mE').value;v.cost=$('mC').value===''?null:+$('mC').value;}if(k==='out')v.why=$('mW').value;if(k==='move')v.to=to;
-  if(k==='count'){v.qty=R(q-has);if(!v.qty){$('mv').close();say('The count matches. Nothing to change.');return;}}
+  const v={kind:k==='off'?'out':k,loc,date:$('mD').value,qty:q,note:t('mN'),exp:b};
+  if(k==='off')v.why=$('mW').value;if(k==='move')v.to=to;
+  if(k==='count'){v.qty=R(q-has);if(!v.qty){$('mv').close();say('The count matches. Nothing to change.');return;}if(!$('mEB').hidden)v.exp=$('mE').value;if(v.qty>0&&$('mC').value!=='')v.cost=+$('mC').value;}
   const s=$('mF').querySelector('.main');s.disabled=true;try{await saveMove(i,v);$('mv').close();draw();if($('det').open)details(i);say(`Saved. ${withUnit(S[i.$id].qty,i)} in stock.`);}catch(x){bad(why(x));}s.disabled=false;
 };
 
+/* ---------- purchase, or sale to a branch: the party and invoice once, then any number of items ---------- */
+let en='in',last={}; // last: what was used before, so it is not typed again
+const buys=i=>moves.filter(m=>m.itemId===i.$id&&m.kind==='in'&&m.cost!=null&&m.qty>(m.free||0)),lastBuy=i=>buys(i).at(-1);
+const names=(team,k)=>{const m=new Map(),add=n=>{if(n&&!m.has(low(n)))m.set(low(n),n);};parties.filter(p=>p.teamId===team&&p.kind===k).forEach(p=>add(p.name));
+  if(k==='supplier')items.filter(i=>i.teamId===team).forEach(i=>add(i.supplier));moves.filter(x=>x.teamId===team&&x.kind===(k==='supplier'?'in':'out')).forEach(x=>add(x.party));return[...m.values()].sort((a,b)=>a.localeCompare(b));};
+const label=i=>i.code?`${i.name} [${i.code}]`:i.name;
+function lookup(team,t){const a=items.filter(i=>i.teamId===team),q=low(t),n=a.filter(i=>low(i.name)===q);return a.find(i=>low(label(i))===q)||a.find(i=>i.code&&low(i.code)===q)||(n.length===1?n[0]:null);}
+const used=(team,k)=>[...new Map(moves.filter(m=>m.teamId===team&&m[k]).map(m=>[low(m[k]),m[k]])).values()];
+const partyKind=()=>en==='in'?'supplier':'branch';
+function partyList(v){const a=names($('eC').value,partyKind());opts($('eP'),[['',en==='in'?'Choose supplier':'Choose branch'],...a.map(n=>[n,n]),[NEWP,en==='in'?'+ New supplier':'+ New branch']],a.find(n=>low(n)===low(v))||'');}
+function entry(k,i){
+  en=k;const buy=k==='in';$('eF').reset();$('eErr').textContent='';$('eT').textContent=buy?'New purchase':'Sell to branch';$('ePL').textContent=buy?'Supplier':'Branch';
+  document.querySelectorAll('#ent .buy').forEach(x=>x.hidden=!buy);$('eDL').textContent=buy?'Date received':'Date sold';$('eD').value=$('eD').max=T;
+  opts($('eC'),pairs(edits()),i?.teamId||last.team||$('fCo').value||edits()[0].id);$('eCB').hidden=edits().length<2;$('eLs').replaceChildren();entryCo(i);line(i);$('ent').showModal();
+  if(!i)$('eP').focus();else $('eLs').querySelector('.q').focus();
+}
+function entryCo(i){
+  const team=$('eC').value,p=places(team);partyList(en==='in'?(i&&(lastBuy(i)?.party||i.supplier))||last.supplier:last.branch);
+  fill('locL',p.length?p:[MAIN]);$('eL').value=[last.loc,i&&lots(i).find(x=>x.q>0)?.loc,p[0]].find(x=>x&&(p.includes(x)))||MAIN;
+  fill('itemL',items.filter(x=>x.teamId===team).map(label).sort((a,b)=>a.localeCompare(b)));fill('reqL',used(team,'reqBy'));fill('docL',used(team,'doctor'));fill('depL',used(team,'dept'));fill('unitL',UNITS);
+}
+$('eC').onchange=()=>{$('eLs').replaceChildren();entryCo();line();};
+function line(i){
+  const buy=en==='in',f=(t,c,p={},w='')=>{const n=el(p.select?'select':'input',{className:c,...(p.select?{}:p)});return[el('label',{className:w},t,n),n];},num={type:'number',step:'any',min:0,max:99999999,inputMode:'decimal'};
+  const[a,n]=f('Item','n',{maxLength:180,autocomplete:'off',placeholder:'Name or code'},'item');n.setAttribute('list','itemL');
+  const[b,q]=f('Quantity','q',num),[c,u]=f('Unit','u',{maxLength:20,value:'pcs'}),[d,free]=f('Free (FOC)','free',num),[g,price]=f('Unit cost (BD)','price',num),[h,exp]=f('Expiry','exp',{type:'date',max:'2100-12-31'}),[k,bat]=f('Batch','bat',{select:true});
+  u.setAttribute('list','unitL');const note=el('p',{className:'ln-n'}),tot=el('b',{className:'ln-t'}),x=el('button',{type:'button',className:'ln-x',textContent:'Remove',onclick(){box.remove();if(!$('eLs').children.length)line();totals();}});
+  const box=el('div',{className:'ln '+(buy?'in':'out')},a,b,...(buy?[c,d,g,h]:[k]),el('div',{className:'ln-e'},tot,x),note);
+  box.read=()=>{const it=lookup($('eC').value,n.value);return{box,it,text:n.value.trim(),q:R(+q.value||0),free:buy?R(+free.value||0):0,price:price.value===''?null:+price.value,exp:buy?exp.value:k.hidden?ANY:bat.value,unit:u.value.trim(),raw:q.value+free.value+price.value};};
+  const look=()=>{const v=box.read(),loc=$('eL').value.trim();c.hidden=!!v.it||!v.text;note.className='ln-n';note.replaceChildren();k.hidden=true;
+    if(v.it&&buy){const z=lastBuy(v.it);note.append(el('span',{textContent:z?`Last bought at BD ${bd(z.cost)} on ${showDate(z.date)}`:'First purchase of this item'}));}
+    else if(v.it){const l=batches(bat,v.it,loc,'Nearest expiry first');k.hidden=!l.some(x=>x.exp);const s=S[v.it.$id];note.append(el('span',{textContent:`In stock here: ${withUnit(sum(l),v.it)}`}),' ',el('span',{textContent:s.cost==null?'No purchase cost yet':`Purchase cost BD ${bd(s.cost)} each`}));}
+    else if(v.text){note.append(el('span',{textContent:buy?'New item. It will be added to your list.':'This item is not in your list.'}));if(!buy)note.className='ln-n bad';}totals();};
+  n.onchange=()=>{const v=box.read();if(v.it&&buy){const z=lastBuy(v.it);if(z&&price.value==='')price.value=z.cost;if(!$('eP').value)partyList(z?.party||v.it.supplier);}look();};n.oninput=look;box.look=look;
+  box.show=v=>{tot.textContent=v==null?'':'BD '+bd(v);};
+  $('eLs').append(box);if(i){n.value=label(i);n.onchange();}else look();return box;
+}
+const lines=()=>[...$('eLs').children].map(b=>b.read());
+function totals(){let t=0;for(const v of lines()){const w=en==='in'?(v.price==null?null:v.q*v.price):v.it&&S[v.it.$id].cost!=null&&v.q?v.q*S[v.it.$id].cost:null;v.box.show(w);t+=w||0;}$('eSum').textContent='BD '+bd(t);}
+$('eF').addEventListener('input',()=>{$('eErr').textContent='';totals();});$('eL').oninput=()=>[...$('eLs').children].forEach(b=>b.look());
+$('eAdd').onclick=()=>{line().querySelector('.n').focus();};$('eX').onclick=()=>$('ent').close();
+$('buy').onclick=()=>entry('in');$('sell').onclick=()=>entry('out');
+$('eP').onchange=()=>{if($('eP').value===NEWP){$('eP').value='';party(partyKind(),null,n=>partyList(n));}};
+$('eF').onsubmit=async e=>{
+  e.preventDefault();const buy=en==='in',team=$('eC').value,t=k=>$(k).value.trim(),bad=(m,b)=>{$('eErr').textContent=m;b?.scrollIntoView({block:'center'});};
+  const l=lines().filter(v=>v.text||v.raw),loc=placeName(team,t('eL')),who=$('eP').value;
+  if(!who){bad(buy?'Choose the supplier.':'Choose the branch.');return;}if(!loc){bad('Enter a location.');return;}if(!$('eD').value||$('eD').value>T){bad('The date cannot be in the future.');return;}if(!l.length){bad('Add at least one item.');return;}
+  const need=new Map();
+  for(const v of l){const nm=v.it?.name||v.text;
+    if(!v.text){bad('Choose the item on every line.',v.box);return;}if(!buy&&!v.it){bad(`${nm}: this item is not in your list.`,v.box);return;}
+    if(!(v.q+v.free>0)){bad(`${nm}: enter the quantity.`,v.box);return;}if(buy&&v.q>0&&v.price==null){bad(`${nm}: enter the unit cost. Type 0 if it was free.`,v.box);return;}
+    if(!buy)for(const b of new Set([ANY,v.exp])){const k=v.it.$id+'|'+b,a=lots(v.it,loc),has=b?sum(a.filter(x=>x.q>0&&x.exp===(b===NODATE?'':b))):sum(a),q=R((need.get(k)||0)+v.q);need.set(k,q);if(q>has){bad(`${nm}: only ${withUnit(Math.max(0,has),v.it)} there.`,v.box);return;}}
+  }
+  const b=$('eF').querySelector('.main'),n=l.length;b.disabled=true;last={...last,team,loc,[partyKind()]:who};let i=0;
+  const head=buy?{party:who,inv:t('eInv'),po:t('ePo'),reqDate:$('eRd').value,reqBy:t('eRb'),doctor:t('eDr'),dept:t('eDp')}:{party:who,inv:t('eInv')};
+  try{for(const v of l){b.textContent=`Saving ${++i} of ${n}…`;
+      const it=v.it||lookup(team,v.text)||await patient(()=>saveItem({teamId:team,name:v.text.slice(0,120),code:'',category:'',unit:v.unit,min:null,supplier:who,notes:''}));
+      await patient(()=>saveMove(it,{kind:en,loc,date:$('eD').value,note:t('eN'),qty:R(v.q+v.free),exp:v.exp,...(buy?{free:v.free,cost:v.q?v.price:0}:{}),...head}));v.box.remove();}
+    $('ent').close();draw();if($('det').open){const d=items.find(x=>x.$id===shownId);if(d)details(d);}say(buy?`Purchase saved: ${n} item${n===1?'':'s'}.`:`Sold to ${who}: ${n} item${n===1?'':'s'}.`);
+  }catch(x){draw();fill('itemL',items.filter(y=>y.teamId===team).map(label));bad(`${i>1?`${i-1} saved. The items below are not saved yet. `:''}${why(x)}`);}b.disabled=false;b.textContent='Save';
+};
+
+/* ---------- saved suppliers and branches ---------- */
+let pOld=null,pDone=null;
+function party(k,p,done){
+  pOld=p;pDone=done||null;$('paF').dataset.kind=k;$('paT').textContent=k==='supplier'?(p?'Edit supplier':'New supplier'):p?'Edit branch':'New branch';$('paNL').textContent=k==='branch'&&!p?'Name. For several branches, put commas between them.':'Name';
+  $('paN').value=p?.name||'';$('paC').value=p?.contact||'';$('paP').value=p?.phone||'';$('paV').value=p?.vat||'';$('paO').value=p?.notes||'';$('paE').textContent='';$('paDel').hidden=!p;$('pa').showModal();
+}
+const partyTeam=()=>$('ent').open?$('eC').value:$('pC').value;
+$('paF').onsubmit=async e=>{
+  e.preventDefault();const k=$('paF').dataset.kind,team=pOld?.teamId||partyTeam(),b=$('paF').querySelector('.main'),t=i=>$(i).value.trim(),list=k==='branch'&&!pOld?t('paN').split(/[,،\n]/).map(x=>x.trim()).filter(Boolean):[t('paN')];
+  if(!list[0]){$('paE').textContent='Enter a name.';return;}
+  const dup=list.find((n,x)=>list.findIndex(m=>low(m)===low(n))<x||parties.some(p=>p!==pOld&&p.teamId===team&&p.kind===k&&low(p.name)===low(n)));if(dup){$('paE').textContent=`${dup} is already saved.`;return;}
+  b.disabled=true;try{for(const name of list){const v={teamId:team,kind:k,name:name.slice(0,100),contact:t('paC'),phone:t('paP'),vat:t('paV'),notes:t('paO')};
+      if(pOld)parties[parties.indexOf(pOld)]=await db.updateDocument(CONFIG.db,PARTIES,pOld.$id,v);else parties.push(await patient(()=>db.createDocument(CONFIG.db,PARTIES,ID.unique(),v,perms(team))));}
+    $('pa').close();pDone?.(list[0]);if($('par').open)partyDraw();say('Saved.');}catch(x){$('paE').textContent=why(x);}b.disabled=false;
+};
+$('paX').onclick=()=>$('pa').close();
+$('paDel').onclick=async()=>{if(!confirm(`Delete “${pOld.name}”? This cannot be undone.`))return;try{await db.deleteDocument(CONFIG.db,PARTIES,pOld.$id);parties=parties.filter(p=>p!==pOld);$('pa').close();partyDraw();say('Deleted.');}catch(x){$('paE').textContent=why(x);}};
+function partyDraw(){
+  const team=$('pC').value;for(const[k,id]of[['supplier','pS'],['branch','pB']]){const a=parties.filter(p=>p.teamId===team&&p.kind===k).sort((x,y)=>x.name.localeCompare(y.name));
+    $(id).replaceChildren(...(a.length?a.map(p=>el('li',{},el('div',{},el('strong',{translate:false},p.name),el('small',{translate:false},[p.contact,p.phone,p.vat].filter(Boolean).join(' · '))),el('button',{textContent:'Edit',ariaLabel:'Edit '+p.name,onclick:()=>party(k,p)}))):[el('li',{},k==='supplier'?'No suppliers saved yet.':'No branches saved yet.')]));}
+}
+$('pty').onclick=()=>{opts($('pC'),pairs(edits()),$('fCo').value||last.team||edits()[0].id);$('pCB').hidden=edits().length<2;partyDraw();$('par').showModal();};
+$('pC').onchange=partyDraw;$('pX').onclick=()=>$('par').close();$('pSA').onclick=()=>party('supplier');$('pBA').onclick=()=>party('branch');
+
+/* ---------- monthly report: opening, purchased, sold to each branch, closing ---------- */
+const MON=m=>new Date(+m.slice(0,4),+m.slice(5)-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'});
+let rp=null;
+function report(){
+  const team=$('rC').value,m=$('rM').value,from=m+'-01',till=m+'-31',mine=moves.filter(x=>x.teamId===team),val=s=>Math.max(0,s.qty)*(s.cost||0);
+  const A=calc(mine.filter(x=>x.date<from)),Z=calc(mine.filter(x=>x.date<=till)),mon=mine.filter(x=>x.date>=from&&x.date<=till);work();
+  const sold=mon.filter(x=>x.kind==='out'&&x.party),br=[...new Map(sold.map(x=>[low(x.party),x.party])).values()].sort((a,b)=>a.localeCompare(b));
+  const rows=items.filter(i=>i.teamId===team).sort((a,b)=>a.name.localeCompare(b.name)).map(i=>{
+    const a=A[i.$id],z=Z[i.$id],q=mon.filter(x=>x.itemId===i.$id),b=q.filter(x=>x.kind==='in'),o=q.filter(x=>x.kind==='out'&&x.party),t=(l,f)=>l.reduce((s,x)=>s+(f(x)||0),0);
+    const r={i,oq:a.qty,ov:val(a),pq:R(t(b,x=>x.qty)),pf:R(t(b,x=>x.free)),pv:t(b,x=>x.$v),sb:br.map(n=>R(t(o.filter(x=>low(x.party)===low(n)),x=>x.qty))),sq:R(t(o,x=>x.qty)),sv:t(o,x=>x.$v),cq:z.qty,cv:val(z),cost:z.cost};
+    r.xq=R(r.cq-r.oq-r.pq+r.sq);r.xv=r.cv-r.ov-r.pv+r.sv;if(Math.abs(r.xv)<.0005)r.xv=0;return r;}).filter(r=>r.oq||r.pq||r.sq||r.cq||r.xq);
+  const add=k=>rows.reduce((s,r)=>s+r[k],0);rp={team,m,mon,br,rows,sold};
+  const fact=(l,v)=>el('div',{},el('small',{textContent:l}),el('b',{translate:false},'BD '+bd(v)));
+  $('rF').replaceChildren(fact('Opening stock',add('ov')),fact('Purchases',add('pv')),fact('Sold, at purchase cost',add('sv')),...(add('xv')?[fact('Counts and write offs',add('xv'))]:[]),fact('Closing stock',add('cv')));
+  $('rB').replaceChildren(...(br.length?br.map(n=>{const l=sold.filter(x=>low(x.party)===low(n));return el('li',{},el('div',{},el('strong',{translate:false},n),el('small',{textContent:`${l.length} line${l.length===1?'':'s'}`})),el('span',{className:'tag'},'BD '+bd(l.reduce((s,x)=>s+(x.$v||0),0))));}):[el('li',{},'Nothing sold to a branch this month.')]));
+  const c=n=>n?qty(n):'',td=(v,o={})=>el('td',{className:'num',...o},v);
+  $('rT').replaceChildren(el('thead',{},el('tr',{},...['Item','Opening','Purchased'].map(t=>el('th',{textContent:t})),...br.map(n=>el('th',{translate:false},n)),...['Other','Closing','Unit cost (BD)','Closing value (BD)'].map(t=>el('th',{textContent:t})))),
+    el('tbody',{},...rows.map(r=>el('tr',{},el('td',{},el('strong',{translate:false},r.i.name),el('small',{translate:false},r.i.unit||'')),td(c(r.oq)),td(c(r.pq)),...r.sb.map(n=>td(c(n))),td(c(r.xq)),td(qty(r.cq)),td(r.cost==null?'':bd(r.cost)),td(bd(r.cv))))));
+  $('rE').hidden=rows.length>0;$('rT').parentElement.hidden=!rows.length;$('rX').hidden=!rows.length;
+}
+$('rep').onclick=()=>{
+  opts($('rC'),pairs(cos),$('fCo').value||last.team||cos[0].id);$('rCB').hidden=cos.length<2;months();$('rpt').showModal();report();};
+function months(){const first=moves.filter(m=>m.teamId===$('rC').value).reduce((a,m)=>m.date<a?m.date:a,T).slice(0,7),l=[];for(let d=new Date(+T.slice(0,4),+T.slice(5,7)-1,1);iso(d).slice(0,7)>=first&&l.length<120;d.setMonth(d.getMonth()-1))l.push(iso(d).slice(0,7));opts($('rM'),l.map(m=>[m,MON(m)]),$('rM').value);}
+$('rC').onchange=()=>{months();report();};$('rM').onchange=report;$('rZ').onclick=()=>$('rpt').close();
+$('rX').onclick=async()=>{
+  const b=$('rX');b.disabled=true;try{const L=await excel(),wb=L.utils.book_new(),{rows,br,mon,sold,m}=rp,n=v=>v==null?'':R(v),by=new Map(items.map(i=>[i.$id,i])),d=s=>s&&s!==NODATE?serial(s):'';
+    const put=(name,a,w,...cols)=>{const s=L.utils.aoa_to_sheet(a);s['!cols']=w.map(wch=>({wch}));dates(s,a.length-1,...cols);L.utils.book_append_sheet(wb,s,name);};
+    const sum=k=>n(rows.reduce((s,r)=>s+r[k],0));
+    put('Monthly report',[['Material name','Unit','Opening qty','Opening amount','Purchased qty','Of which free','Purchase amount',...br,'Total sold','Sold at purchase cost','Other qty','Other amount','Closing qty','Unit cost','Closing amount'],
+      ...rows.map(r=>[r.i.name,r.i.unit||'',r.oq,n(r.ov),r.pq,r.pf,n(r.pv),...r.sb,r.sq,n(r.sv),r.xq,n(r.xv),r.cq,n(r.cost),n(r.cv)]),['Total','','',sum('ov'),'','',sum('pv'),...br.map(()=>''),'',sum('sv'),'',sum('xv'),'','',sum('cv')]],[36,9,11,14,12,12,15,...br.map(()=>9),10,20,10,13,11,11,15]);
+    put('Purchases',[['Purchase request date','Requested by','Doctor','PO No','Date received','Invoice No','Supplier','Material name','Expiry','Qty','FOC','Price','Unit','Total','Department','Note'],
+      ...mon.filter(x=>x.kind==='in').map(x=>{const i=by.get(x.itemId);return[d(x.reqDate),x.reqBy||'',x.doctor||'',x.po||'',d(x.date),x.inv||'',x.party||'',i.name,d(x.exp),R(x.qty-(x.free||0)),x.free||'',x.cost??'',i.unit||'',n(x.$v),x.dept||'',x.note||''];})],[14,18,18,12,13,14,30,36,12,8,8,10,9,11,14,26],'A','E','I');
+    put('Sold to branches',[['Date','Branch','Material name','Qty','Unit','Unit purchase cost','Purchase cost','Reference','Note','Entered by'],
+      ...sold.map(x=>{const i=by.get(x.itemId);return[d(x.date),x.party,i.name,x.qty,i.unit||'',x.$v==null?'':n(x.$v/x.qty),n(x.$v),x.inv||'',x.note||'',x.who||''];}),[],['Total by branch'],...br.map(b=>['',b,'','','','',n(sold.filter(x=>low(x.party)===low(b)).reduce((s,x)=>s+(x.$v||0),0))])],[13,16,36,8,9,18,14,14,26,18],'A');
+    L.writeFile(wb,`stock-report-${m}.xlsx`);say('Downloaded.');
+  }catch(x){say(why(x));}b.disabled=false;
+};
+
 /* ---------- details and history ---------- */
-let long=false;
+let long=false,shownId='';
 function details(i,more){
-  long=!!more;const ed=canEdit(i),s=S[i.$id];$('deT').textContent=i.name;
+  long=!!more;shownId=i.$id;const ed=canEdit(i),s=S[i.$id];$('deT').textContent=i.name;
   const fact=(l,v)=>el('div',{},el('small',{textContent:l}),el('b',{translate:false},v));
-  $('deF').replaceChildren(fact('In stock',withUnit(s.qty,i)),fact('Low stock level',i.min==null?'-':withUnit(i.min,i)),fact('Average cost (BD)',s.cost==null?'-':bd(s.cost)),fact('Value (BD)',s.cost==null?'-':bd(Math.max(0,s.qty)*s.cost)),...(i.supplier?[fact('Supplier',i.supplier)]:[]));$('deN').textContent=i.notes||'';
+  $('deF').replaceChildren(fact('In stock',withUnit(s.qty,i)),fact('Low stock level',i.min==null?'-':withUnit(i.min,i)),fact('Average cost (BD)',s.cost==null?'-':bd(s.cost)),fact('Value (BD)',s.cost==null?'-':bd(Math.max(0,s.qty)*s.cost)),...(lastBuy(i)?[fact('Last purchase cost (BD)',bd(lastBuy(i).cost))]:[]),...(lastBuy(i)?.party||i.supplier?[fact('Supplier',lastBuy(i)?.party||i.supplier)]:[]));$('deN').textContent=i.notes||'';
   const l=lots(i).sort((a,b)=>a.loc.localeCompare(b.loc)||a.exp.localeCompare(b.exp));
   $('deL').replaceChildren(...(l.length?l.map(x=>{const d=x.exp&&diff(T,x.exp);return el('li',{className:x.q<0||d!==''&&d<0?'x':d!==''&&d<=NEAR?'s':''},el('div',{},el('strong',{translate:false},x.loc),el('small',{textContent:x.q<0?'More went out than came in. Use Count to correct it.':x.exp?'Expires '+showDate(x.exp):'No expiry date'})),el('span',{className:'tag'},withUnit(x.q,i)));}):[el('li',{},'Nothing in stock.')]));
   const h=moves.filter(m=>m.itemId===i.$id).reverse(),sign=m=>m.kind==='in'?'+'+qty(m.qty):m.kind==='out'?'-'+qty(m.qty):m.kind==='move'?qty(m.qty):(m.qty>0?'+':'')+qty(m.qty);
-  $('deH').replaceChildren(...(h.length?h.slice(0,long?undefined:10).map(m=>el('li',{},el('div',{},el('strong',{},el('span',{textContent:KIND[m.kind]||m.kind}),...(m.why?[', ',el('span',{textContent:m.why})]:[])),el('small',{},el('span',{textContent:showDate(m.date)}),el('span',{translate:false},[' ',m.loc+(m.kind==='move'?' → '+m.to:''),m.cost!=null?`BD ${bd(m.cost)}`:'',m.note,m.who].filter(Boolean).join(' · ')))),el('span',{className:'tag'},sign(m)),...(ed?[el('button',{textContent:'Undo',ariaLabel:`Undo ${KIND[m.kind]} ${qty(m.qty)}`,onclick:()=>undo(i,m)})]:[]))):[el('li',{},'No movements yet.')]));
+  $('deH').replaceChildren(...(h.length?h.slice(0,long?undefined:10).map(m=>el('li',{},el('div',{},el('strong',{},el('span',{textContent:kindOf(m)}),...(m.party?[', ',el('span',{translate:false},m.party)]:m.why?[', ',el('span',{textContent:m.why})]:[])),el('small',{},el('span',{textContent:showDate(m.date)}),el('span',{translate:false},[' ',m.loc+(m.kind==='move'?' → '+m.to:''),m.$v!=null?`BD ${bd(m.$v)}`:'',m.inv,m.doctor,m.note,m.who].filter(Boolean).join(' · ')))),el('span',{className:'tag'},sign(m)),...(ed?[el('button',{textContent:'Undo',ariaLabel:`Undo ${kindOf(m)} ${qty(m.qty)}`,onclick:()=>undo(i,m)})]:[]))):[el('li',{},'No movements yet.')]));
   $('deM').hidden=long||h.length<=10;$('deM').onclick=()=>details(i,true);
-  $('deA').hidden=!ed;$('deA').replaceChildren(...Object.entries(KIND).map(([k,t])=>el('button',{textContent:t,onclick:()=>move(i,k)})),el('button',{textContent:'Edit item',onclick:()=>edit(i)}));if(!$('det').open)$('det').showModal();
+  $('deA').hidden=!ed;$('deA').replaceChildren(el('button',{textContent:'Purchase',onclick:()=>entry('in',i)}),el('button',{textContent:'Sell',onclick:()=>entry('out',i)}),...['count','move','off'].map(k=>el('button',{textContent:KIND[k],onclick:()=>move(i,k)})),el('button',{textContent:'Edit item',onclick:()=>edit(i)}));if(!$('det').open)$('det').showModal();
 }
 async function undo(i,m){if(!confirm('Undo this movement? It is removed from the history.'))return;try{await db.deleteDocument(CONFIG.db,CONFIG.moves,m.$id);moves=moves.filter(x=>x!==m);draw();details(i,long);say('Movement removed.');}catch(x){say(why(x));}}
 $('deX').onclick=()=>$('det').close();
@@ -165,14 +298,14 @@ const COL=['Company','Item','Code','Category','Unit','Low stock level','Supplier
 function dates(ws,n,...cols){for(let r=2;r<=n+1;r++)for(const c of cols){const k=ws[c+r];if(k&&k.t==='n')k.z='dd/mm/yyyy';}}
 async function book(rows,hist,file){
   try{const L=await excel(),wb=L.utils.book_new(),ws=L.utils.aoa_to_sheet([COL,...rows]);ws['!cols']=[24,30,14,18,9,15,22,18,10,14,13,34].map(wch=>({wch}));dates(ws,rows.length,'K');L.utils.book_append_sheet(wb,ws,'Stock');
-    if(hist){const h=L.utils.aoa_to_sheet([['Date','Company','Item','Code','Movement','Quantity','Unit','Location','To location','Expiry date','Unit cost (BD)','Reason','Note','Entered by'],...hist]);h['!cols']=[13,24,30,14,12,10,9,18,18,13,14,20,30,20].map(wch=>({wch}));dates(h,hist.length,'A','J');L.utils.book_append_sheet(wb,h,'Movements');}
+    if(hist){const h=L.utils.aoa_to_sheet([['Date','Company','Item','Code','Movement','Quantity','Unit','Location','To location','Expiry date','Unit cost (BD)','Reason','Note','Entered by','Supplier or branch','Invoice or reference','Free qty','Value at purchase cost'],...hist]);h['!cols']=[13,24,30,14,12,10,9,18,18,13,14,20,30,20].map(wch=>({wch}));dates(h,hist.length,'A','J');L.utils.book_append_sheet(wb,h,'Movements');}
     L.utils.book_append_sheet(wb,L.utils.aoa_to_sheet([['How to fill in'],['Company and Item are needed on every row.'],['Quantity is how many are there now. The tool adds or takes away the difference, so importing the same file twice changes nothing.'],['Leave Quantity empty to add or change the item only.'],['Use one row for each location and each expiry date.'],[`An empty Location means ${MAIN}.`],['Write dates as day/month/year, for example 31/12/2027.']]),'Help');L.writeFile(wb,file);xlSay('Downloaded.');
   }catch(x){xlSay(why(x),true);}
 }
 $('xlE').onclick=()=>{
   const list=shown(visible()),ids=new Set(list.map(i=>i.$id)),loc=$('fLoc').value,by=new Map(items.map(i=>[i.$id,i]));
   const rows=list.flatMap(i=>{const l=lots(i,loc).filter(x=>x.q>0),c=S[i.$id].cost;return(l.length?l:[{loc:loc||'',q:0,exp:''}]).map(x=>[co(i.teamId).name,i.name,i.code||'',i.category||'',i.unit||'',i.min??'',i.supplier||'',x.loc,x.q,c==null?'':R(c),x.exp?serial(x.exp):'',i.notes||'']);});
-  const hist=moves.filter(m=>ids.has(m.itemId)).map(m=>{const i=by.get(m.itemId);return[serial(m.date),co(m.teamId).name,i.name,i.code||'',KIND[m.kind]||m.kind,m.kind==='out'?-m.qty:m.qty,i.unit||'',m.loc,m.to||'',m.exp&&m.exp!==NODATE?serial(m.exp):'',m.cost??'',m.why||'',m.note||'',m.who||''];});
+  const hist=moves.filter(m=>ids.has(m.itemId)).map(m=>{const i=by.get(m.itemId);return[serial(m.date),co(m.teamId).name,i.name,i.code||'',kindOf(m),m.kind==='out'?-m.qty:m.qty,i.unit||'',m.loc,m.to||'',m.exp&&m.exp!==NODATE?serial(m.exp):'',m.cost??'',m.why||'',m.note||'',m.who||'',m.party||'',m.inv||'',m.free||'',m.$v==null?'':R(m.$v)];});
   book(rows,hist,`stock-${T}.xlsx`);
 };
 $('xlM').onclick=()=>book([],null,'stock-template.xlsx');
@@ -211,7 +344,7 @@ $('xlGo').onclick=async()=>{
   for(const g of list){xlSay(`Importing ${++n} of ${list.length}…`);
     try{const team=cos.find(c=>low(c.name)===low(g.cn)).id,i=g.old&&items.find(x=>x.$id===g.old.$id),r=g.change?await patient(()=>saveItem(i?g.v:{category:'',unit:'',min:null,supplier:'',notes:'',...g.v,teamId:team},i)):i;
       for(const x of g.todo){const d=g.old?x.d:x.q,loc=places(team).find(p=>low(p)===low(x.loc))||x.loc;
-        await patient(()=>saveMove(r,d>0?{kind:'in',loc,qty:d,exp:x.exp,cost:x.cost,note:'Excel'}:{kind:'count',loc,qty:d,exp:x.whole?ANY:x.exp||NODATE,note:'Excel'}));}
+        await patient(()=>saveMove(r,d>0?{kind:'count',loc,qty:d,exp:x.exp||NODATE,cost:x.cost,note:'Excel'}:{kind:'count',loc,qty:d,exp:x.whole?ANY:x.exp||NODATE,note:'Excel'}));}
     }catch(x){fail.push(g.line+why(x));}}
   draw();$('xlErr').replaceChildren(...fail.map(b=>el('li',{textContent:b})));$('xlS').textContent='';$('xlGo').hidden=true;xlSay(`${list.length-fail.length} imported.${fail.length?` ${fail.length} could not be saved.`:''}`,!!fail.length);
 };
