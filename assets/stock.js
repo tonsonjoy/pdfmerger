@@ -176,9 +176,21 @@ function lookup(team,t){const a=items.filter(i=>i.teamId===team),q=low(t),n=a.fi
 const used=(team,k)=>[...new Map(moves.filter(m=>m.teamId===team&&m[k]).map(m=>[low(m[k]),m[k]])).values()];
 const partyKind=()=>en==='in'?'supplier':'branch';
 function partyList(v){const a=names(coNow(),partyKind());opts($('eP'),[['',en==='in'?'Choose supplier':'Choose branch'],...a.map(n=>[n,n]),[NEWP,en==='in'?'+ New supplier':'+ New branch']],a.find(n=>low(n)===low(v))||'');}
+/* sale invoice numbers: each company counts on its own, one after the newest sale's number, in the same style */
+let autoInv='',ownInv='';const isSale=(m,team)=>m.teamId===team&&m.kind==='out'&&!!m.party&&!!m.inv;
+function nextInv(all,team){
+  const cut=m=>/^(.*?)(\d{1,12})$/.exec(m.inv),l=all.filter(m=>isSale(m,team)&&cut(m));if(!l.length)return'INV-0001';
+  const[,pre,num]=cut(l.reduce((a,m)=>(m.$createdAt||'')>=(a.$createdAt||'')?m:a)),top=Math.max(...l.map(cut).filter(x=>low(x[1])===low(pre)).map(x=>+x[2]));
+  return pre+String(top+1).padStart(num.length,'0');
+}
+async function saleInv(typed,team){ // looks again when saving, in case someone else has just used the number
+  if(ownInv&&typed===ownInv)return typed;const all=(await patient(()=>every(CONFIG.moves))).filter(byEditor),auto=!typed||typed===autoInv;
+  if(!auto&&all.some(m=>isSale(m,team)&&low(m.inv)===low(typed)))throw{message:`Invoice number ${typed} is already used.`,taken:true};
+  return ownInv=auto?nextInv(all,team):typed;
+}
 function entry(k,i){
   en=k;const buy=k==='in';$('eF').reset();$('eErr').textContent='';$('eT').textContent=buy?'New purchase':'Sell to branch';$('ePL').textContent=buy?'Supplier':'Branch';
-  document.querySelectorAll('#ent .buy').forEach(x=>x.hidden=!buy);$('eDL').textContent=buy?'Date received':'Date sold';$('eD').value=$('eD').max=T;
+  document.querySelectorAll('#ent .buy').forEach(x=>x.hidden=!buy);$('eDL').textContent=buy?'Date received':'Date sold';$('eIL').textContent=buy?'Invoice or reference number':'Invoice number (automatic)';ownInv='';autoInv=buy?'':nextInv(moves,coNow());$('eInv').value=autoInv;$('eD').value=$('eD').max=T;
   $('eLs').replaceChildren();entryCo(i);line(i);$('ent').showModal();
   if(!i)$('eP').focus();else $('eLs').querySelector('.q').focus();
 }
@@ -221,11 +233,12 @@ $('eF').onsubmit=async e=>{
   }
   const b=$('eF').querySelector('.main'),n=l.length;b.disabled=true;last={...last,loc,[partyKind()]:who};let i=0;
   const head=buy?{party:who,inv:t('eInv'),po:t('ePo'),reqDate:$('eRd').value,reqBy:t('eRb'),doctor:t('eDr'),dept:t('eDp')}:{party:who,inv:t('eInv')};
-  try{for(const v of l){b.textContent=`Saving ${++i} of ${n}…`;
+  try{if(!buy){b.textContent='Saving…';$('eInv').value=head.inv=await saleInv(head.inv,team);}
+    for(const v of l){b.textContent=`Saving ${++i} of ${n}…`;
       const it=v.it||lookup(team,v.text)||await patient(()=>saveItem({teamId:team,name:v.text.slice(0,120),code:'',category:v.cat,unit:v.unit,min:null,supplier:who,notes:''}));
       await patient(()=>saveMove(it,{kind:en,loc,date:$('eD').value,note:t('eN'),qty:R(v.q+v.free),exp:v.exp,...(buy?{free:v.free,cost:v.q?v.price:0}:{}),...head}));v.box.remove();}
-    $('ent').close();draw();if($('det').open){const d=items.find(x=>x.$id===shownId);if(d)details(d);}say(buy?`Purchase saved: ${n} item${n===1?'':'s'}.`:`Sold to ${who}: ${n} item${n===1?'':'s'}.`);
-  }catch(x){draw();fill('itemL',items.filter(y=>y.teamId===team).map(label));bad(`${i>1?`${i-1} saved. The items below are not saved yet. `:''}${why(x)}`);}b.disabled=false;b.textContent='Save';
+    $('ent').close();draw();if($('det').open){const d=items.find(x=>x.$id===shownId);if(d)details(d);}say(buy?`Purchase saved: ${n} item${n===1?'':'s'}.`:`Sold to ${who}: ${n} item${n===1?'':'s'}. Invoice ${head.inv}.`);
+  }catch(x){if(x.taken){b.disabled=false;b.textContent='Save';bad(x.message,$('eInv'));$('eInv').focus();return;}draw();fill('itemL',items.filter(y=>y.teamId===team).map(label));bad(`${i>1?`${i-1} saved. The items below are not saved yet. `:''}${why(x)}`);}b.disabled=false;b.textContent='Save';
 };
 
 /* ---------- saved suppliers and branches ---------- */

@@ -61,7 +61,7 @@
   <div class="dacts wide"><button type="button" id="mX">Cancel</button><button class="main">Save</button></div></form><datalist id="locL"></datalist></dialog>
 <dialog id="ent" aria-labelledby="eT"><h2 id="eT"></h2><p class="cn sm" translate="no"></p><form id="eF">
   <div class="g3"><label><span id="ePL">Supplier</span><select id="eP"></select></label><label><span id="eDL">Date</span><input type="date" id="eD" required></label>
-    <label>Invoice or reference number<input id="eInv" maxlength="60"></label><label>Store location<input id="eL" required maxlength="60" list="locL" autocomplete="off"></label></div>
+    <label><span id="eIL">Invoice or reference number</span><input id="eInv" autocomplete="off" maxlength="60"></label><label>Store location<input id="eL" required maxlength="60" list="locL" autocomplete="off"></label></div>
   <details class="buy" id="eMore"><summary>Request details: requested by, doctor, PO, department</summary><div class="g3"><label>Request date<input type="date" id="eRd" max="2100-12-31"></label><label>Requested by<input id="eRb" maxlength="80" list="reqL"></label><label>Doctor<input id="eDr" maxlength="80" list="docL"></label><label>PO number<input id="ePo" maxlength="60"></label><label>Department<input id="eDp" maxlength="60" list="depL"></label></div></details>
   <h3>Items</h3><div id="eLs"></div><button type="button" id="eAdd">Add another item</button>
   <p class="sum"><span>Total purchase cost</span> <b id="eSum" translate="no"></b></p><label>Note<input id="eN" maxlength="300"></label>
