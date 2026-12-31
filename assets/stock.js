@@ -53,7 +53,7 @@ const soon=(i,loc)=>dated(i,loc).filter(x=>diff(T,x.exp)<=NEAR);
 const spell=n=>n<0?`Expired ${-n} day${n===-1?'':'s'} ago`:n===0?'Expires today':`${n} day${n===1?'':'s'} left`;
 const places=team=>{const m=new Map();for(const x of moves)if(!team||x.teamId===team)for(const n of[x.loc,x.to])if(n&&!m.has(low(n)))m.set(low(n),n);return[...m.values()].sort((a,b)=>a.localeCompare(b));};
 const cats=team=>{const m=new Map(),add=n=>{if(n&&!m.has(low(n)))m.set(low(n),n);};parties.filter(p=>p.kind==='category'&&(!team||p.teamId===team)).forEach(p=>add(p.name));items.filter(i=>!team||i.teamId===team).forEach(i=>add(i.category));return[...m.values()].sort((a,b)=>a.localeCompare(b));};
-const catList=(sel,team,v)=>{const a=cats(team);opts(sel,[['','No category'],...a.map(n=>[n,n]),[NEWP,'+ New category']],a.find(n=>low(n)===low(v))||'');};
+const catList=(sel,team,v)=>{const a=cats(team);opts(sel,[['','Choose category'],...a.map(n=>[n,n]),[NEWP,'+ New category']],a.find(n=>low(n)===low(v))||'');};
 
 /* ---------- the list ---------- */
 const fits={x:i=>level(i)==='x',s:i=>level(i)==='s',e:i=>soon(i,$('fLoc').value).length>0,all:()=>true,due:i=>level(i)!=='ok'||soon(i).length>0};
@@ -106,7 +106,7 @@ function edit(i){
 const twin=(team,name,code,not)=>items.find(i=>i!==not&&i.teamId===team&&low(i.name)===low(name)&&low(i.code)===low(code));
 $('form').onsubmit=async e=>{
   e.preventDefault();const b=$('form').querySelector('.main'),t=k=>$(k).value.trim(),old=cur,v={teamId:$('iCo').value,name:t('iName'),code:t('iCode'),category:t('iCat'),unit:t('iUnit'),min:$('iMin').value===''?null:+$('iMin').value,supplier:t('iSup'),notes:t('iN')};
-  if(!v.name){$('iErr').textContent='Enter a name.';return;}if(twin(v.teamId,v.name,v.code,old)){$('iErr').textContent='An item with that name and code is already in this company.';return;}
+  if(!v.name){$('iErr').textContent='Enter a name.';return;}if(!v.category){$('iErr').textContent='Choose a category.';return;}if(twin(v.teamId,v.name,v.code,old)){$('iErr').textContent='An item with that name and code is already in this company.';return;}
   b.disabled=true;let r;try{r=await saveItem(v,old);$('dlg').close();draw();}catch(x){$('iErr').textContent=why(x);}b.disabled=false;if(!r)return;
   if(old){say('Saved.');if($('det').open)details(r);}else{say('Item added. Now count how many you have.');move(r,'count');}
 };
@@ -205,7 +205,7 @@ $('eF').onsubmit=async e=>{
   const need=new Map();
   for(const v of l){const nm=v.it?.name||v.text;
     if(!v.text){bad('Choose the item on every line.',v.box);return;}if(!buy&&!v.it){bad(`${nm}: this item is not in your list.`,v.box);return;}
-    if(!(v.q+v.free>0)){bad(`${nm}: enter the quantity.`,v.box);return;}if(buy&&v.q>0&&v.price==null){bad(`${nm}: enter the unit cost. Type 0 if it was free.`,v.box);return;}
+    if(!(v.q+v.free>0)){bad(`${nm}: enter the quantity.`,v.box);return;}if(buy&&!v.it&&!v.cat){bad(`${nm}: choose a category.`,v.box);return;}if(buy&&v.q>0&&v.price==null){bad(`${nm}: enter the unit cost. Type 0 if it was free.`,v.box);return;}
     if(!buy)for(const b of new Set([ANY,v.exp])){const k=v.it.$id+'|'+b,a=lots(v.it,loc),has=b?sum(a.filter(x=>x.q>0&&x.exp===(b===NODATE?'':b))):sum(a),q=R((need.get(k)||0)+v.q);need.set(k,q);if(q>has){bad(`${nm}: only ${withUnit(Math.max(0,has),v.it)} there.`,v.box);return;}}
   }
   const b=$('eF').querySelector('.main'),n=l.length;b.disabled=true;last={...last,team,loc,[partyKind()]:who};let i=0;
@@ -335,7 +335,7 @@ function dates(ws,n,...cols){for(let r=2;r<=n+1;r++)for(const c of cols){const k
 async function book(rows,hist,file){
   try{const L=await excel(),wb=L.utils.book_new(),ws=L.utils.aoa_to_sheet([COL,...rows]);ws['!cols']=[24,30,14,18,9,15,22,18,10,14,13,34].map(wch=>({wch}));dates(ws,rows.length,'K');L.utils.book_append_sheet(wb,ws,'Stock');
     if(hist){const h=L.utils.aoa_to_sheet([['Date','Company','Item','Code','Movement','Quantity','Unit','Location','To location','Expiry date','Unit cost (BD)','Reason','Note','Entered by','Supplier or branch','Invoice or reference','Free qty','Value at purchase cost'],...hist]);h['!cols']=[13,24,30,14,12,10,9,18,18,13,14,20,30,20].map(wch=>({wch}));dates(h,hist.length,'A','J');L.utils.book_append_sheet(wb,h,'Movements');}
-    L.utils.book_append_sheet(wb,L.utils.aoa_to_sheet([['How to fill in'],['Company and Item are needed on every row.'],['Quantity is how many are there now. The tool adds or takes away the difference, so importing the same file twice changes nothing.'],['Leave Quantity empty to add or change the item only.'],['Use one row for each location and each expiry date.'],[`An empty Location means ${MAIN}.`],['Write dates as day/month/year, for example 31/12/2027.']]),'Help');L.writeFile(wb,file);xlSay('Downloaded.');
+    L.utils.book_append_sheet(wb,L.utils.aoa_to_sheet([['How to fill in'],['Company and Item are needed on every row. A new item also needs a Category.'],['Quantity is how many are there now. The tool adds or takes away the difference, so importing the same file twice changes nothing.'],['Leave Quantity empty to add or change the item only.'],['Use one row for each location and each expiry date.'],[`An empty Location means ${MAIN}.`],['Write dates as day/month/year, for example 31/12/2027.']]),'Help');L.writeFile(wb,file);xlSay('Downloaded.');
   }catch(x){xlSay(why(x),true);}
 }
 $('xlE').onclick=()=>{
@@ -360,7 +360,8 @@ $('xlF').onchange=async e=>{
     if(exp===null){bad.push(line+'the expiry date is not a real date.');return;}
     const c=cos.find(x=>low(x.name)===low(cn));if(c&&!c.editor){bad.push(line+`you can only view ${c.name}.`);return;}if(!c&&!fresh.has(low(cn)))fresh.set(low(cn),cn);
     const id=[cn,name,code].map(low).join('|'),spot=id+'|'+low(loc)+'|'+exp;if(q!==null&&seen.has(spot)){bad.push(line+'the same item, location and expiry date is already in this file.');return;}if(q!==null)seen.add(spot);
-    if(!good.has(id)){const had=k=>at[k]>=0,v={name,code};if(had(3))v.category=t(3,60);if(had(4))v.unit=t(4,20);if(had(5))v.min=min;if(had(6))v.supplier=t(6,100);if(had(11))v.notes=t(11,1000);good.set(id,{cn,v,old:c&&twin(c.id,name,code),q:[],line});}
+    const old=c&&twin(c.id,name,code),ct=t(3,60);if(!ct&&!old?.category&&!good.has(id)){bad.push(line+'the category is missing.');return;}
+    if(!good.has(id)){const had=k=>at[k]>=0,v={name,code};if(ct)v.category=(c&&cats(c.id).find(n=>low(n)===low(ct)))||ct;if(had(4))v.unit=t(4,20);if(had(5))v.min=min;if(had(6))v.supplier=t(6,100);if(had(11))v.notes=t(11,1000);good.set(id,{cn,v,old,q:[],line});}
     if(q!==null)good.get(id).q.push({loc,exp,q:R(q),cost});
   });
   const list=[...good.values()];let neu=0,upd=0,same=0;
