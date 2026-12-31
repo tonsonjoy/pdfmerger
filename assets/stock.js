@@ -8,6 +8,17 @@ let items=[],moves=[],parties=[],S={},st='all',cur=null,T=iso(new Date());
 const R=n=>Math.round(n*1000)/1000,qty=n=>R(n).toLocaleString('en-GB',{maximumFractionDigits:3}),bd=n=>n.toLocaleString('en-GB',{minimumFractionDigits:3,maximumFractionDigits:3});
 const withUnit=(n,i)=>qty(n)+(i.unit?' '+i.unit:'');
 
+/* ---------- the company being worked on: chosen first, and everything on the page is about it ---------- */
+const coNow=()=>$('fCo').value;
+function choose(id,quiet){
+  $('fCo').value=id;$('fLoc').value=$('fCat').value=$('fQ').value='';st='all';last={};$('rQ').value='';draw();if(!quiet){scrollTo(0,0);setTimeout(popup);}
+}
+function chooser(){ // one card for each company
+  const fact=(n,t,c)=>el('span',{className:c},el('b',{textContent:n}),' ',el('span',{textContent:t}));
+  $('pkL').replaceChildren(...cos.map(c=>{const l=items.filter(i=>i.teamId===c.id),n=k=>l.filter(k).length,x=n(fits.x),lo=n(fits.s),e=n(i=>soon(i).length);
+    return el('button',{className:'pk',onclick:()=>choose(c.id)},el('strong',{translate:false},c.name),el('span',{className:'pkf'},fact(l.length,'items in list',''),...(x?[fact(x,'out of stock','x')]:[]),...(lo?[fact(lo,'low','s')]:[]),...(e?[fact(e,'expired or expiring soon','s')]:[])));}));
+}
+
 /* ---------- load ---------- */
 async function every(col){ // the movement list grows, so read it in large pages until an empty one
   const out=[];let after=null;
@@ -57,38 +68,40 @@ const catList=(sel,team,v)=>{const a=cats(team);opts(sel,[['','Choose category']
 
 /* ---------- the list ---------- */
 const fits={x:i=>level(i)==='x',s:i=>level(i)==='s',e:i=>soon(i,$('fLoc').value).length>0,all:()=>true,due:i=>level(i)!=='ok'||soon(i).length>0};
-function visible(){const c=$('fCo').value,l=$('fLoc').value,g=$('fCat').value,q=low($('fQ').value);
-  return items.filter(i=>(!c||i.teamId===c)&&(!l||lots(i,l).length)&&(!g||low(i.category)===low(g))&&(!q||low(`${i.name} ${i.code||''} ${i.supplier||''}`).includes(q)));}
+function visible(){const c=coNow(),l=$('fLoc').value,g=$('fCat').value,q=low($('fQ').value);
+  return items.filter(i=>i.teamId===c&&(!l||lots(i,l).length)&&(!g||low(i.category)===low(g))&&(!q||low(`${i.name} ${i.code||''} ${i.supplier||''}`).includes(q)));}
 const shown=b=>b.filter(fits[st]).sort((a,b)=>a.name.localeCompare(b.name));
 function draw(){
-  work();opts($('fCo'),pairs(cos),$('fCo').value,'All companies');opts($('fLoc'),places($('fCo').value),$('fLoc').value,'All locations');opts($('fCat'),cats($('fCo').value),$('fCat').value,'All categories');
-  $('first').hidden=cos.length>0;$('work').hidden=!cos.length;document.querySelectorAll('.ed').forEach(b=>b.hidden=!edits().length);$('xl').hidden=$('rep').hidden=!cos.length;
+  work();if(!co(coNow()))$('fCo').value=cos.length===1?cos[0].id:''; // with one company there is nothing to choose
+  const c=co(coNow());$('first').hidden=cos.length>0;$('pick').hidden=!cos.length||!!c;$('work').hidden=$('top').hidden=!c;if(!c){chooser();return;}
+  document.querySelectorAll('.cn').forEach(e=>{e.textContent=c.name;});$('coCh').hidden=cos.length<2;document.querySelectorAll('.ed').forEach(b=>b.hidden=!c.editor);
+  opts($('fLoc'),places(c.id),$('fLoc').value,'All locations');opts($('fCat'),cats(c.id),$('fCat').value,'All categories');
   const base=visible(),loc=$('fLoc').value;
   $('status').replaceChildren(...[['x','Out of stock'],['s','Low stock'],['e','Expired, or expires in 60 days'],['all','All items']].map(([k,l])=>el('button',{className:k==='e'?'s':k,ariaPressed:String(st===k),onclick(){st=k;draw();}},el('b',{textContent:base.filter(fits[k]).length}),el('span',{textContent:l}))));
   const rows=shown(base);$('worth').replaceChildren();
-  if(!rows.length){$('list').replaceChildren(el('p',{className:'empty',textContent:items.length?'Nothing matches. Change the filters above.':edits().length?'No items yet. Use Add item, or bring in a list with Excel.':'No items have been added yet.'}));return;}
+  if(!rows.length){$('list').replaceChildren(el('p',{className:'empty',textContent:items.some(i=>i.teamId===c.id)?'Nothing matches. Change the filters above.':c.editor?'No items yet. Use Add item, or bring in a list with Excel.':'No items have been added yet.'}));return;}
   let total=0,blind=0;const tb=el('tbody');
   for(const i of rows){
-    const n=here(i,loc),v=level(i),c=S[i.$id].cost,x=dated(i,loc)[0],ed=canEdit(i),d=x&&diff(T,x.exp);if(n>0){if(c==null)blind++;else total+=n*c;}
-    tb.append(el('tr',{className:v},el('td',{},el('strong',{textContent:i.name}),el('small',{translate:false},[i.code,i.category].filter(Boolean).join(', '))),el('td',{'data-l':'Company'},co(i.teamId).name),
+    const n=here(i,loc),v=level(i),cost=S[i.$id].cost,x=dated(i,loc)[0],ed=canEdit(i),d=x&&diff(T,x.exp);if(n>0){if(cost==null)blind++;else total+=n*cost;}
+    tb.append(el('tr',{className:v},el('td',{},el('strong',{textContent:i.name}),el('small',{translate:false},[i.code,i.category].filter(Boolean).join(', '))),
       el('td',{className:'num','data-l':'In stock'},el('span',{className:'tag'},withUnit(n,i)),...(v==='ok'?[]:[el('small',{textContent:v==='x'?'Out of stock':'Low stock'})])),
       el('td',{className:'num '+(!x?'':d<0?'x':d<=NEAR?'s':''),'data-l':'Next expiry'},...(x?[showDate(x.exp),...(d<=NEAR?[el('small',{textContent:spell(d)})]:[])]:['None'])),
-      el('td',{className:'num','data-l':'Value (BD)'},c==null?(n>0?'No cost':bd(0)):bd(Math.max(0,n)*c),...(c==null?[]:[el('small',{textContent:`${bd(c)} each`})])),
+      el('td',{className:'num','data-l':'Value (BD)'},cost==null?(n>0?'No cost':bd(0)):bd(Math.max(0,n)*cost),...(cost==null?[]:[el('small',{textContent:`${bd(cost)} each`})])),
       el('td',{},el('div',{className:'rowacts'},...(ed?[el('button',{textContent:'Purchase',ariaLabel:'Purchase: '+i.name,onclick:()=>entry('in',i)}),el('button',{textContent:'Sell',ariaLabel:'Sell: '+i.name,onclick:()=>entry('out',i)})]:[]),el('button',{textContent:'Details',ariaLabel:'Details: '+i.name,onclick:()=>details(i)})))));
   }
   $('worth').append(el('span',{textContent:'Stock value of this list'}),' ',el('b',{textContent:'BD '+bd(total)}),...(blind?[' ',el('small',{textContent:`${blind} item${blind===1?' has':'s have'} no cost yet`})]:[]));
-  $('list').replaceChildren(el('table',{},el('thead',{},el('tr',{},...['Item','Company','In stock','Next expiry','Value (BD)',''].map(t=>el('th',{textContent:t})))),tb));
+  $('list').replaceChildren(el('table',{},el('thead',{},el('tr',{},...['Item','In stock','Next expiry','Value (BD)',''].map(t=>el('th',{textContent:t})))),tb));
 }
-$('fCo').onchange=$('fLoc').onchange=$('fCat').onchange=$('fQ').oninput=draw;
+$('coCh').onclick=()=>{$('fCo').value='';draw();};$('pkM').onclick=manage;$('fLoc').onchange=$('fCat').onchange=$('fQ').oninput=draw;
 
 /* ---------- pop-up when the tool opens ---------- */
 function popup(){
-  const l=items.filter(fits.due);if(!l.length)return;const n=k=>l.filter(k).length,x=n(fits.x),s=n(fits.s),e=n(i=>soon(i).length);
+  if(!coNow())return;const l=items.filter(i=>i.teamId===coNow()&&fits.due(i));if(!l.length)return;const n=k=>l.filter(k).length,x=n(fits.x),s=n(fits.s),e=n(i=>soon(i).length);
   $('puT').textContent=[x?`${x} out of stock`:'',s?`${s} low`:'',e?`${e} expired or expiring soon`:''].filter(Boolean).join(', ');
   $('puL').replaceChildren(...l.sort((a,b)=>'xso'.indexOf(level(a)[0])-'xso'.indexOf(level(b)[0])||a.name.localeCompare(b.name)).map(i=>{const v=level(i),b=soon(i)[0],d=b&&diff(T,b.exp);
-    return el('li',{className:v==='x'||d<0?'x':'s'},el('div',{},el('strong',{textContent:i.name}),el('small',{translate:false},co(i.teamId).name)),el('div',{className:'why'},...(v==='ok'?[]:[el('span',{className:'tag',textContent:v==='x'?'Out of stock':'Low stock'})]),...(b?[el('span',{className:'tag',textContent:spell(d)})]:[])));}));$('pu').showModal();
+    return el('li',{className:v==='x'||d<0?'x':'s'},el('div',{},el('strong',{textContent:i.name}),el('small',{translate:false},i.category||'')),el('div',{className:'why'},...(v==='ok'?[]:[el('span',{className:'tag',textContent:v==='x'?'Out of stock':'Low stock'})]),...(b?[el('span',{className:'tag',textContent:spell(d)})]:[])));}));$('pu').showModal();
 }
-$('puX').onclick=()=>$('pu').close();$('puV').onclick=()=>{$('pu').close();$('fCo').value=$('fLoc').value=$('fCat').value=$('fQ').value='';st='due';draw();};
+$('puX').onclick=()=>$('pu').close();$('puV').onclick=()=>{$('pu').close();$('fLoc').value=$('fCat').value=$('fQ').value='';st='due';draw();};
 
 /* ---------- save, waiting when Appwrite asks us to slow down ---------- */
 const rest=ms=>new Promise(r=>setTimeout(r,ms));
@@ -100,12 +113,11 @@ const fill=(id,a)=>$(id).replaceChildren(...a.map(v=>el('option',{value:v})));
 /* ---------- add or change an item ---------- */
 function edit(i){
   cur=i||null;$('dT').textContent=i?'Edit item':'Add item';$('iErr').textContent='';$('iDel').hidden=!i;
-  opts($('iCo'),pairs(i?cos:edits()),i?.teamId||(co($('fCo').value)?.editor?$('fCo').value:edits()[0].id));$('iCo').disabled=!!i;
-  catList($('iCat'),$('iCo').value,i?.category||$('fCat').value);fill('unitL',UNITS);$('iName').value=i?.name||'';$('iCode').value=i?.code||'';$('iUnit').value=i?.unit??'pcs';$('iMin').value=i?.min??'';$('iSup').value=i?.supplier||'';$('iN').value=i?.notes||'';$('dlg').showModal();
+  catList($('iCat'),coNow(),i?.category||$('fCat').value);fill('unitL',UNITS);$('iName').value=i?.name||'';$('iCode').value=i?.code||'';$('iUnit').value=i?.unit??'pcs';$('iMin').value=i?.min??'';$('iSup').value=i?.supplier||'';$('iN').value=i?.notes||'';$('dlg').showModal();
 }
 const twin=(team,name,code,not)=>items.find(i=>i!==not&&i.teamId===team&&low(i.name)===low(name)&&low(i.code)===low(code));
 $('form').onsubmit=async e=>{
-  e.preventDefault();const b=$('form').querySelector('.main'),t=k=>$(k).value.trim(),old=cur,v={teamId:$('iCo').value,name:t('iName'),code:t('iCode'),category:t('iCat'),unit:t('iUnit'),min:$('iMin').value===''?null:+$('iMin').value,supplier:t('iSup'),notes:t('iN')};
+  e.preventDefault();const b=$('form').querySelector('.main'),t=k=>$(k).value.trim(),old=cur,v={teamId:coNow(),name:t('iName'),code:t('iCode'),category:t('iCat'),unit:t('iUnit'),min:$('iMin').value===''?null:+$('iMin').value,supplier:t('iSup'),notes:t('iN')};
   if(!v.name){$('iErr').textContent='Enter a name.';return;}if(!v.category){$('iErr').textContent='Choose a category.';return;}if(twin(v.teamId,v.name,v.code,old)){$('iErr').textContent='An item with that name and code is already in this company.';return;}
   b.disabled=true;let r;try{r=await saveItem(v,old);$('dlg').close();draw();}catch(x){$('iErr').textContent=why(x);}b.disabled=false;if(!r)return;
   if(old){say('Saved.');if($('det').open)details(r);}else{say('Item added. Now count how many you have.');move(r,'count');}
@@ -163,27 +175,26 @@ const label=i=>i.code?`${i.name} [${i.code}]`:i.name;
 function lookup(team,t){const a=items.filter(i=>i.teamId===team),q=low(t),n=a.filter(i=>low(i.name)===q);return a.find(i=>low(label(i))===q)||a.find(i=>i.code&&low(i.code)===q)||(n.length===1?n[0]:null);}
 const used=(team,k)=>[...new Map(moves.filter(m=>m.teamId===team&&m[k]).map(m=>[low(m[k]),m[k]])).values()];
 const partyKind=()=>en==='in'?'supplier':'branch';
-function partyList(v){const a=names($('eC').value,partyKind());opts($('eP'),[['',en==='in'?'Choose supplier':'Choose branch'],...a.map(n=>[n,n]),[NEWP,en==='in'?'+ New supplier':'+ New branch']],a.find(n=>low(n)===low(v))||'');}
+function partyList(v){const a=names(coNow(),partyKind());opts($('eP'),[['',en==='in'?'Choose supplier':'Choose branch'],...a.map(n=>[n,n]),[NEWP,en==='in'?'+ New supplier':'+ New branch']],a.find(n=>low(n)===low(v))||'');}
 function entry(k,i){
   en=k;const buy=k==='in';$('eF').reset();$('eErr').textContent='';$('eT').textContent=buy?'New purchase':'Sell to branch';$('ePL').textContent=buy?'Supplier':'Branch';
   document.querySelectorAll('#ent .buy').forEach(x=>x.hidden=!buy);$('eDL').textContent=buy?'Date received':'Date sold';$('eD').value=$('eD').max=T;
-  opts($('eC'),pairs(edits()),i?.teamId||last.team||$('fCo').value||edits()[0].id);$('eCB').hidden=edits().length<2;$('eLs').replaceChildren();entryCo(i);line(i);$('ent').showModal();
+  $('eLs').replaceChildren();entryCo(i);line(i);$('ent').showModal();
   if(!i)$('eP').focus();else $('eLs').querySelector('.q').focus();
 }
 function entryCo(i){
-  const team=$('eC').value,p=places(team);partyList(en==='in'?(i&&(lastBuy(i)?.party||i.supplier))||last.supplier:last.branch);
+  const team=coNow(),p=places(team);partyList(en==='in'?(i&&(lastBuy(i)?.party||i.supplier))||last.supplier:last.branch);
   fill('locL',p.length?p:[MAIN]);$('eL').value=[last.loc,i&&lots(i).find(x=>x.q>0)?.loc,p[0]].find(x=>x&&(p.includes(x)))||MAIN;
   fill('itemL',items.filter(x=>x.teamId===team).map(label).sort((a,b)=>a.localeCompare(b)));fill('reqL',used(team,'reqBy'));fill('docL',used(team,'doctor'));fill('depL',used(team,'dept'));fill('unitL',UNITS);
 }
-$('eC').onchange=()=>{$('eLs').replaceChildren();entryCo();line();};
 function line(i){
   const buy=en==='in',f=(t,c,p={},w='')=>{const n=el(p.select?'select':'input',{className:c,...(p.select?{}:p)});return[el('label',{className:w},t,n),n];},num={type:'number',step:'any',min:0,max:99999999,inputMode:'decimal'};
   const[a,n]=f('Item','n',{maxLength:180,autocomplete:'off',placeholder:'Name or code'},'item');n.setAttribute('list','itemL');
   const[b,q]=f('Quantity','q',num),[c,u]=f('Unit','u',{maxLength:20,value:'pcs'}),[d,free]=f('Free (FOC)','free',num),[g,price]=f('Unit cost (BD)','price',num),[h,exp]=f('Expiry','exp',{type:'date',max:'2100-12-31'}),[k,bat]=f('Batch','bat',{select:true}),[y,cat]=f('Category','cat',{select:true});
-  catList(cat,$('eC').value,'');cat.onchange=()=>{if(cat.value===NEWP){cat.value='';catForm($('eC').value,'',n=>document.querySelectorAll('#eLs .cat').forEach(z=>catList(z,$('eC').value,z===cat?n:z.value)));}};
+  catList(cat,coNow(),'');cat.onchange=()=>{if(cat.value===NEWP){cat.value='';catForm(coNow(),'',n=>document.querySelectorAll('#eLs .cat').forEach(z=>catList(z,coNow(),z===cat?n:z.value)));}};
   u.setAttribute('list','unitL');const note=el('p',{className:'ln-n'}),tot=el('b',{className:'ln-t'}),x=el('button',{type:'button',className:'ln-x',textContent:'Remove',onclick(){box.remove();if(!$('eLs').children.length)line();totals();}});
   const box=el('div',{className:'ln '+(buy?'in':'out')},a,b,...(buy?[d,g,h,c,y]:[k]),el('div',{className:'ln-e'},tot,x),note);
-  box.read=()=>{const it=lookup($('eC').value,n.value);return{box,it,text:n.value.trim(),q:R(+q.value||0),free:buy?R(+free.value||0):0,price:price.value===''?null:+price.value,exp:buy?exp.value:k.hidden?ANY:bat.value,unit:u.value.trim(),cat:cat.value,raw:q.value+free.value+price.value};};
+  box.read=()=>{const it=lookup(coNow(),n.value);return{box,it,text:n.value.trim(),q:R(+q.value||0),free:buy?R(+free.value||0):0,price:price.value===''?null:+price.value,exp:buy?exp.value:k.hidden?ANY:bat.value,unit:u.value.trim(),cat:cat.value,raw:q.value+free.value+price.value};};
   const look=()=>{const v=box.read(),loc=$('eL').value.trim();c.hidden=y.hidden=!!v.it||!v.text;box.classList.toggle('new',!c.hidden);note.className='ln-n';note.replaceChildren();k.hidden=true;
     if(v.it&&buy){const z=lastBuy(v.it);note.append(el('span',{textContent:z?`Last bought at BD ${bd(z.cost)} on ${showDate(z.date)}`:'First purchase of this item'}));}
     else if(v.it){const l=batches(bat,v.it,loc,'Nearest expiry first');k.hidden=!l.some(x=>x.exp);const s=S[v.it.$id];note.append(el('span',{textContent:`In stock here: ${withUnit(sum(l),v.it)}`}),' ',el('span',{textContent:s.cost==null?'No purchase cost yet':`Purchase cost BD ${bd(s.cost)} each`}));}
@@ -199,7 +210,7 @@ $('eAdd').onclick=()=>{line().querySelector('.n').focus();};$('eX').onclick=()=>
 $('buy').onclick=()=>entry('in');$('sell').onclick=()=>entry('out');
 $('eP').onchange=()=>{if($('eP').value===NEWP){$('eP').value='';party(partyKind(),null,n=>partyList(n));}};
 $('eF').onsubmit=async e=>{
-  e.preventDefault();const buy=en==='in',team=$('eC').value,t=k=>$(k).value.trim(),bad=(m,b)=>{$('eErr').textContent=m;b?.scrollIntoView({block:'center'});};
+  e.preventDefault();const buy=en==='in',team=coNow(),t=k=>$(k).value.trim(),bad=(m,b)=>{$('eErr').textContent=m;b?.scrollIntoView({block:'center'});};
   const l=lines().filter(v=>v.text||v.raw),loc=placeName(team,t('eL')),who=$('eP').value;
   if(!who){bad(buy?'Choose the supplier.':'Choose the branch.');return;}if(!loc){bad('Enter a location.');return;}if(!$('eD').value||$('eD').value>T){bad('The date cannot be in the future.');return;}if(!l.length){bad('Add at least one item.');return;}
   const need=new Map();
@@ -208,7 +219,7 @@ $('eF').onsubmit=async e=>{
     if(!(v.q+v.free>0)){bad(`${nm}: enter the quantity.`,v.box);return;}if(buy&&!v.it&&!v.cat){bad(`${nm}: choose a category.`,v.box);return;}if(buy&&v.q>0&&v.price==null){bad(`${nm}: enter the unit cost. Type 0 if it was free.`,v.box);return;}
     if(!buy)for(const b of new Set([ANY,v.exp])){const k=v.it.$id+'|'+b,a=lots(v.it,loc),has=b?sum(a.filter(x=>x.q>0&&x.exp===(b===NODATE?'':b))):sum(a),q=R((need.get(k)||0)+v.q);need.set(k,q);if(q>has){bad(`${nm}: only ${withUnit(Math.max(0,has),v.it)} there.`,v.box);return;}}
   }
-  const b=$('eF').querySelector('.main'),n=l.length;b.disabled=true;last={...last,team,loc,[partyKind()]:who};let i=0;
+  const b=$('eF').querySelector('.main'),n=l.length;b.disabled=true;last={...last,loc,[partyKind()]:who};let i=0;
   const head=buy?{party:who,inv:t('eInv'),po:t('ePo'),reqDate:$('eRd').value,reqBy:t('eRb'),doctor:t('eDr'),dept:t('eDp')}:{party:who,inv:t('eInv')};
   try{for(const v of l){b.textContent=`Saving ${++i} of ${n}…`;
       const it=v.it||lookup(team,v.text)||await patient(()=>saveItem({teamId:team,name:v.text.slice(0,120),code:'',category:v.cat,unit:v.unit,min:null,supplier:who,notes:''}));
@@ -223,9 +234,8 @@ function party(k,p,done){
   pOld=p;pDone=done||null;$('paF').dataset.kind=k;$('paT').textContent=k==='supplier'?(p?'Edit supplier':'New supplier'):p?'Edit branch':'New branch';$('paNL').textContent=k==='branch'&&!p?'Name. For several branches, put commas between them.':'Name';
   $('paN').value=p?.name||'';$('paC').value=p?.contact||'';$('paP').value=p?.phone||'';$('paV').value=p?.vat||'';$('paO').value=p?.notes||'';$('paE').textContent='';$('paDel').hidden=!p;$('pa').showModal();
 }
-const partyTeam=()=>$('ent').open?$('eC').value:$('pC').value;
 $('paF').onsubmit=async e=>{
-  e.preventDefault();const k=$('paF').dataset.kind,team=pOld?.teamId||partyTeam(),b=$('paF').querySelector('.main'),t=i=>$(i).value.trim(),list=k==='branch'&&!pOld?t('paN').split(/[,،\n]/).map(x=>x.trim()).filter(Boolean):[t('paN')];
+  e.preventDefault();const k=$('paF').dataset.kind,team=coNow(),b=$('paF').querySelector('.main'),t=i=>$(i).value.trim(),list=k==='branch'&&!pOld?t('paN').split(/[,،\n]/).map(x=>x.trim()).filter(Boolean):[t('paN')];
   if(!list[0]){$('paE').textContent='Enter a name.';return;}
   const dup=list.find((n,x)=>list.findIndex(m=>low(m)===low(n))<x||parties.some(p=>p!==pOld&&p.teamId===team&&p.kind===k&&low(p.name)===low(n)));if(dup){$('paE').textContent=`${dup} is already saved.`;return;}
   b.disabled=true;try{for(const name of list){const v={teamId:team,kind:k,name:name.slice(0,100),contact:t('paC'),phone:t('paP'),vat:t('paV'),notes:t('paO')};
@@ -235,11 +245,11 @@ $('paF').onsubmit=async e=>{
 $('paX').onclick=()=>$('pa').close();
 $('paDel').onclick=async()=>{if(!confirm(`Delete “${pOld.name}”? This cannot be undone.`))return;try{await db.deleteDocument(CONFIG.db,PARTIES,pOld.$id);parties=parties.filter(p=>p!==pOld);$('pa').close();partyDraw();say('Deleted.');}catch(x){$('paE').textContent=why(x);}};
 function partyDraw(){
-  const team=$('pC').value;for(const[k,id]of[['supplier','pS'],['branch','pB']]){const a=parties.filter(p=>p.teamId===team&&p.kind===k).sort((x,y)=>x.name.localeCompare(y.name));
+  const team=coNow();for(const[k,id]of[['supplier','pS'],['branch','pB']]){const a=parties.filter(p=>p.teamId===team&&p.kind===k).sort((x,y)=>x.name.localeCompare(y.name));
     $(id).replaceChildren(...(a.length?a.map(p=>el('li',{},el('div',{},el('strong',{translate:false},p.name),el('small',{translate:false},[p.contact,p.phone,p.vat].filter(Boolean).join(' · '))),el('button',{textContent:'Edit',ariaLabel:'Edit '+p.name,onclick:()=>party(k,p)}))):[el('li',{},k==='supplier'?'No suppliers saved yet.':'No branches saved yet.')]));}
 }
-$('pty').onclick=()=>{opts($('pC'),pairs(edits()),$('fCo').value||last.team||edits()[0].id);$('pCB').hidden=edits().length<2;partyDraw();$('par').showModal();};
-$('pC').onchange=partyDraw;$('pX').onclick=()=>$('par').close();$('pSA').onclick=()=>party('supplier');$('pBA').onclick=()=>party('branch');
+$('pty').onclick=()=>{partyDraw();$('par').showModal();};
+$('pX').onclick=()=>$('par').close();$('pSA').onclick=()=>party('supplier');$('pBA').onclick=()=>party('branch');
 
 /* ---------- categories: chosen from a list on each item, so the same one is never spelled two ways ---------- */
 let cOld='',cTeam='',cDone=null;
@@ -261,16 +271,15 @@ $('caDel').onclick=async()=>{
   const n=catItems(cTeam,cOld).length,p=catSaved(cOld);if(n){$('caE').textContent=`${n} item${n===1?' uses':'s use'} this category. Change ${n===1?'it':'them'} first.`;return;}
   if(!p||!confirm(`Delete “${cOld}”? This cannot be undone.`))return;try{await db.deleteDocument(CONFIG.db,PARTIES,p.$id);parties=parties.filter(x=>x!==p);$('ca').close();draw();catDraw();say('Deleted.');}catch(x){$('caE').textContent=why(x);}
 };
-function catDraw(){const team=$('cC').value,a=cats(team);$('cL').replaceChildren(...(a.length?a.map(n=>{const k=catItems(team,n).length;return el('li',{},el('div',{},el('strong',{translate:false},n),el('small',{textContent:`${k} item${k===1?'':'s'}`})),el('button',{textContent:'Edit',ariaLabel:'Edit '+n,onclick:()=>catForm(team,n)}));}):[el('li',{},'No categories yet.')]));}
-$('cat').onclick=()=>{opts($('cC'),pairs(edits()),$('fCo').value||last.team||edits()[0].id);$('cCB').hidden=edits().length<2;catDraw();$('cas').showModal();};
-$('cC').onchange=catDraw;$('cX').onclick=()=>$('cas').close();$('cA').onclick=()=>catForm($('cC').value);
-$('iCat').onchange=()=>{if($('iCat').value===NEWP){$('iCat').value='';catForm($('iCo').value,'',n=>catList($('iCat'),$('iCo').value,n));}};
-$('iCo').onchange=()=>catList($('iCat'),$('iCo').value,$('iCat').value);
+function catDraw(){const team=coNow(),a=cats(team);$('cL').replaceChildren(...(a.length?a.map(n=>{const k=catItems(team,n).length;return el('li',{},el('div',{},el('strong',{translate:false},n),el('small',{textContent:`${k} item${k===1?'':'s'}`})),el('button',{textContent:'Edit',ariaLabel:'Edit '+n,onclick:()=>catForm(team,n)}));}):[el('li',{},'No categories yet.')]));}
+$('cat').onclick=()=>{catDraw();$('cas').showModal();};
+$('cX').onclick=()=>$('cas').close();$('cA').onclick=()=>catForm(coNow());
+$('iCat').onchange=()=>{if($('iCat').value===NEWP){$('iCat').value='';catForm(coNow(),'',n=>catList($('iCat'),coNow(),n));}};
 
 /* ---------- report between any two dates: opening, purchased, sold to each branch, closing ---------- */
 let rp=null;
 function report(){
-  const team=$('rC').value,from=$('rA').value,till=$('rU').value,wrong=!from||!till?'Choose both dates.':from>till?'The From date must be before the To date.':'';
+  const team=coNow(),from=$('rA').value,till=$('rU').value,wrong=!from||!till?'Choose both dates.':from>till?'The From date must be before the To date.':'';
   $('rErr').textContent=wrong;$('rBody').hidden=!!wrong;$('rX').hidden=!!wrong;if(wrong)return;
   const mine=moves.filter(x=>x.teamId===team),val=s=>Math.max(0,s.qty)*(s.cost||0);
   const A=calc(mine.filter(x=>x.date<from)),Z=calc(mine.filter(x=>x.date<=till)),mon=mine.filter(x=>x.date>=from&&x.date<=till);work();
@@ -291,19 +300,19 @@ function report(){
 /* quick choices fill the two dates; changing a date by hand makes it a custom range */
 const RANGE={month:'This month',prev:'Last month',year:'This year',last:'Last year',all:'All dates',own:'Custom dates'};
 function range(k){
-  const y=+T.slice(0,4),m=+T.slice(5,7)-1,d=(...x)=>iso(new Date(...x)),first=moves.filter(x=>x.teamId===$('rC').value).reduce((a,x)=>x.date<a?x.date:a,T);
+  const y=+T.slice(0,4),m=+T.slice(5,7)-1,d=(...x)=>iso(new Date(...x)),first=moves.filter(x=>x.teamId===coNow()).reduce((a,x)=>x.date<a?x.date:a,T);
   const r={month:[d(y,m,1),T],prev:[d(y,m-1,1),d(y,m,0)],year:[d(y,0,1),T],last:[d(y-1,0,1),d(y-1,11,31)],all:[first,T]}[k];if(r)[$('rA').value,$('rU').value]=r;
 }
 $('rep').onclick=()=>{
-  opts($('rC'),pairs(cos),$('fCo').value||last.team||cos[0].id);$('rCB').hidden=cos.length<2;opts($('rQ'),Object.entries(RANGE),$('rQ').value||'month');$('rA').max=$('rU').max=T;
+  opts($('rQ'),Object.entries(RANGE),$('rQ').value||'month');$('rA').max=$('rU').max=T;
   if($('rQ').value!=='own'||!$('rA').value)range($('rQ').value==='own'?($('rQ').value='month'):$('rQ').value);$('rpt').showModal();report();};
 $('rQ').onchange=()=>{range($('rQ').value);if($('rQ').value==='own')$('rA').focus();report();};
-$('rC').onchange=()=>{if($('rQ').value==='all')range('all');report();};$('rA').onchange=$('rU').onchange=()=>{$('rQ').value='own';report();};$('rZ').onclick=()=>$('rpt').close();
+$('rA').onchange=$('rU').onchange=()=>{$('rQ').value='own';report();};$('rZ').onclick=()=>$('rpt').close();
 $('rX').onclick=async()=>{
   const b=$('rX');b.disabled=true;try{const L=await excel(),wb=L.utils.book_new(),{rows,br,mon,sold,from,till}=rp,n=v=>v==null?'':R(v),by=new Map(items.map(i=>[i.$id,i])),d=s=>s&&s!==NODATE?serial(s):'';
     const put=(name,a,w,...cols)=>{const s=L.utils.aoa_to_sheet(a);s['!cols']=w.map(wch=>({wch}));dates(s,a.length-1,...cols);L.utils.book_append_sheet(wb,s,name);};
     const sum=k=>n(rows.reduce((s,r)=>s+r[k],0));
-    put('Report',[[`${co($('rC').value).name}: ${showDate(from)} to ${showDate(till)}`],[],['Material name','Unit','Opening qty','Opening amount','Purchased qty','Of which free','Purchase amount',...br,'Total sold','Sold at purchase cost','Other qty','Other amount','Closing qty','Unit cost','Closing amount'],
+    put('Report',[[`${co(coNow()).name}: ${showDate(from)} to ${showDate(till)}`],[],['Material name','Unit','Opening qty','Opening amount','Purchased qty','Of which free','Purchase amount',...br,'Total sold','Sold at purchase cost','Other qty','Other amount','Closing qty','Unit cost','Closing amount'],
       ...rows.map(r=>[r.i.name,r.i.unit||'',r.oq,n(r.ov),r.pq,r.pf,n(r.pv),...r.sb,r.sq,n(r.sv),r.xq,n(r.xv),r.cq,n(r.cost),n(r.cv)]),['Total','','',sum('ov'),'','',sum('pv'),...br.map(()=>''),'',sum('sv'),'',sum('xv'),'','',sum('cv')]],[36,9,11,14,12,12,15,...br.map(()=>9),10,20,10,13,11,11,15]);
     put('Purchases',[['Purchase request date','Requested by','Doctor','PO No','Date received','Invoice No','Supplier','Material name','Expiry','Qty','FOC','Price','Unit','Total','Department','Note'],
       ...mon.filter(x=>x.kind==='in').map(x=>{const i=by.get(x.itemId);return[d(x.reqDate),x.reqBy||'',x.doctor||'',x.po||'',d(x.date),x.inv||'',x.party||'',i.name,d(x.exp),R(x.qty-(x.free||0)),x.free||'',x.cost??'',i.unit||'',n(x.$v),x.dept||'',x.note||''];})],[14,18,18,12,13,14,30,36,12,8,8,10,9,11,14,26],'A','E','I');
@@ -335,7 +344,7 @@ function dates(ws,n,...cols){for(let r=2;r<=n+1;r++)for(const c of cols){const k
 async function book(rows,hist,file){
   try{const L=await excel(),wb=L.utils.book_new(),ws=L.utils.aoa_to_sheet([COL,...rows]);ws['!cols']=[24,30,14,18,9,15,22,18,10,14,13,34].map(wch=>({wch}));dates(ws,rows.length,'K');L.utils.book_append_sheet(wb,ws,'Stock');
     if(hist){const h=L.utils.aoa_to_sheet([['Date','Company','Item','Code','Movement','Quantity','Unit','Location','To location','Expiry date','Unit cost (BD)','Reason','Note','Entered by','Supplier or branch','Invoice or reference','Free qty','Value at purchase cost'],...hist]);h['!cols']=[13,24,30,14,12,10,9,18,18,13,14,20,30,20].map(wch=>({wch}));dates(h,hist.length,'A','J');L.utils.book_append_sheet(wb,h,'Movements');}
-    L.utils.book_append_sheet(wb,L.utils.aoa_to_sheet([['How to fill in'],['Company and Item are needed on every row. A new item also needs a Category.'],['Quantity is how many are there now. The tool adds or takes away the difference, so importing the same file twice changes nothing.'],['Leave Quantity empty to add or change the item only.'],['Use one row for each location and each expiry date.'],[`An empty Location means ${MAIN}.`],['Write dates as day/month/year, for example 31/12/2027.']]),'Help');L.writeFile(wb,file);xlSay('Downloaded.');
+    L.utils.book_append_sheet(wb,L.utils.aoa_to_sheet([['How to fill in'],['Item is needed on every row. A new item also needs a Category.'],['Company can stay empty. If you fill it in, it must be the company you have open.'],['Quantity is how many are there now. The tool adds or takes away the difference, so importing the same file twice changes nothing.'],['Leave Quantity empty to add or change the item only.'],['Use one row for each location and each expiry date.'],[`An empty Location means ${MAIN}.`],['Write dates as day/month/year, for example 31/12/2027.']]),'Help');L.writeFile(wb,file);xlSay('Downloaded.');
   }catch(x){xlSay(why(x),true);}
 }
 $('xlE').onclick=()=>{
@@ -350,15 +359,15 @@ $('xlF').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;$('xlP').hidden=true;xlSay('Reading…');
   let rows;try{const L=await excel(),wb=L.read(await f.arrayBuffer(),{raw:true});rows=L.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:'',blankrows:true});}catch(x){console.error(x);xlSay('That file could not be read. Use the template, saved as Excel or CSV.',true);return;}
   try{await pull();draw();}catch(x){xlSay(why(x),true);return;}
-  const hi=rows.findIndex(r=>r.some(c=>low(c)==='company')&&r.some(c=>low(c)==='item'));if(hi<0){xlSay('The column names were not found. Download the template and copy your list into it.',true);return;}
-  const at=COL.map(c=>rows[hi].findIndex(h=>low(h)===low(c))),bad=[],good=new Map(),fresh=new Map(),seen=new Set();
+  const hi=rows.findIndex(r=>r.some(c=>low(c)==='item')&&r.some(c=>low(c)==='quantity'));if(hi<0){xlSay('The column names were not found. Download the template and copy your list into it.',true);return;}
+  const at=COL.map(c=>rows[hi].findIndex(h=>low(h)===low(c))),bad=[],good=new Map(),seen=new Set();
   rows.slice(hi+1).forEach((r,k)=>{
     if(!r.some(c=>String(c).trim()))return;const g=j=>at[j]<0?'':r[at[j]],t=(j,n)=>String(g(j)).trim().slice(0,n),line=`Row ${hi+k+2}: `,num=j=>{const s=String(g(j)).replace(/[, ]/g,'');return s===''?null:+s;};
-    const cn=t(0,100),name=t(1,120),code=t(2,60),min=num(5),q=num(8),cost=num(9),exp=t(10,40)===''?'':readDate(g(10)),loc=t(7,60)||MAIN;
-    if(!cn||!name){bad.push(line+'company and item are needed.');return;}
+    const mineCo=co(coNow()),cn=t(0,100)||mineCo.name,name=t(1,120),code=t(2,60),min=num(5),q=num(8),cost=num(9),exp=t(10,40)===''?'':readDate(g(10)),loc=t(7,60)||MAIN;
+    if(!name){bad.push(line+'the item name is missing.');return;}
     if([min,q,cost].some(n=>n!==null&&!(n>=0))){bad.push(line+'a number is not right. Quantity, cost and low stock level cannot be text or below zero.');return;}
     if(exp===null){bad.push(line+'the expiry date is not a real date.');return;}
-    const c=cos.find(x=>low(x.name)===low(cn));if(c&&!c.editor){bad.push(line+`you can only view ${c.name}.`);return;}if(!c&&!fresh.has(low(cn)))fresh.set(low(cn),cn);
+    if(low(cn)!==low(mineCo.name)){bad.push(line+`this row is for ${cn}. Choose that company first.`);return;}const c=mineCo;
     const id=[cn,name,code].map(low).join('|'),spot=id+'|'+low(loc)+'|'+exp;if(q!==null&&seen.has(spot)){bad.push(line+'the same item, location and expiry date is already in this file.');return;}if(q!==null)seen.add(spot);
     const old=c&&twin(c.id,name,code),ct=t(3,60);if(!ct&&!old?.category&&!good.has(id)){bad.push(line+'the category is missing.');return;}
     if(!good.has(id)){const had=k=>at[k]>=0,v={name,code};if(ct)v.category=(c&&cats(c.id).find(n=>low(n)===low(ct)))||ct;if(had(4))v.unit=t(4,20);if(had(5))v.min=min;if(had(6))v.supplier=t(6,100);if(had(11))v.notes=t(11,1000);good.set(id,{cn,v,old,q:[],line});}
@@ -371,15 +380,14 @@ $('xlF').onchange=async e=>{
     g.todo=g.q.map(x=>{const l=lots(g.old,x.loc),whole=!x.exp&&g.q.filter(y=>low(y.loc)===low(x.loc)).length===1&&!l.some(y=>y.q>0&&!y.exp),n=whole?sum(l):sum(l.filter(y=>y.exp===x.exp));return{...x,whole,d:R(x.q-n)};}).filter(x=>x.d);
     if(g.change||g.todo.length)upd++;else same++;
   }
-  plan={list:list.filter(g=>g.change||g.todo.length),fresh};xlSay('');$('xlP').hidden=false;const n=plan.list.length;
-  $('xlS').textContent=[`${neu} new`,`${upd} to update`,`${same} already the same`,bad.length?`${bad.length} with a problem (these are skipped)`:''].filter(Boolean).join(', ')+'.'+(fresh.size?` New companies will be created: ${[...fresh.values()].join(', ')}.`:'');
+  plan={list:list.filter(g=>g.change||g.todo.length)};xlSay('');$('xlP').hidden=false;const n=plan.list.length;
+  $('xlS').textContent=[`${neu} new`,`${upd} to update`,`${same} already the same`,bad.length?`${bad.length} with a problem (these are skipped)`:''].filter(Boolean).join(', ')+'.';
   $('xlErr').replaceChildren(...bad.map(b=>el('li',{textContent:b})));$('xlGo').hidden=!n;$('xlGo').disabled=false;$('xlGo').textContent=`Import ${n} item${n===1?'':'s'}`;
 };
 $('xlGo').onclick=async()=>{
-  const{list,fresh}=plan;$('xlGo').disabled=true;const fail=[];let n=0;
-  try{for(const name of fresh.values())if(!cos.some(c=>low(c.name)===low(name)))await makeCo(name);if(fresh.size)cos=await loadCos();}catch(x){xlSay('Nothing was imported. '+why(x),true);$('xlGo').disabled=false;return;}
+  const{list}=plan,team=coNow();$('xlGo').disabled=true;const fail=[];let n=0;
   for(const g of list){xlSay(`Importing ${++n} of ${list.length}…`);
-    try{const team=cos.find(c=>low(c.name)===low(g.cn)).id,i=g.old&&items.find(x=>x.$id===g.old.$id),r=g.change?await patient(()=>saveItem(i?g.v:{category:'',unit:'',min:null,supplier:'',notes:'',...g.v,teamId:team},i)):i;
+    try{const i=g.old&&items.find(x=>x.$id===g.old.$id),r=g.change?await patient(()=>saveItem(i?g.v:{category:'',unit:'',min:null,supplier:'',notes:'',...g.v,teamId:team},i)):i;
       for(const x of g.todo){const d=g.old?x.d:x.q,loc=places(team).find(p=>low(p)===low(x.loc))||x.loc;
         await patient(()=>saveMove(r,d>0?{kind:'count',loc,qty:d,exp:x.exp||NODATE,cost:x.cost,note:'Excel'}:{kind:'count',loc,qty:d,exp:x.whole?ANY:x.exp||NODATE,note:'Excel'}));}
     }catch(x){fail.push(g.line+why(x));}}
