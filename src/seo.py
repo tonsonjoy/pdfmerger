@@ -9,7 +9,7 @@ R = Path(__file__).resolve().parent.parent; SITE = 'https://eassyoffice.com'
 BIZ = 'BusinessApplication'
 P = {
 'index': dict(t='EassyOffice: Free PDF Editor and Office Tools Online', img='home',
-  d='Edit, merge, split and compress PDFs free in your browser, with no upload. Also track company renewals, daily tasks and a shared family budget.'),
+  d='Edit, merge, split and compress PDFs free in your browser, with no upload. Also track renewals, stock, daily tasks and a family budget.'),
 'edit-pdf': dict(t='Edit PDF Text and Images Free, No Upload | EassyOffice', img='pdf', app='EassyOffice Edit PDF',
   d='Change text, replace pictures and recolour shapes in a PDF with the original beside you. Free, no account, and the file never leaves your device.',
   how=('How to edit a PDF', ['Choose a PDF, or drop it on the page. It opens twice: the original on the left and your copy on the right.', 'Click any text, picture or shape on the right. Type new words, replace the picture or pick a new colour.', 'Use Add text, Add picture or Add box for anything new, and drag items to move them.', 'Press Download PDF to save your copy. The file you started with is not changed.']),
@@ -45,7 +45,13 @@ P = {
   h1='Know what expires next, in every company', sub='A free renewals tracker for owners, admin and HR in Bahrain and the Gulf. Keep CR, NHRA, visa, licence, insurance and contract dates in one list, and see what is due in the next 30 days.',
   how=('How it works', ['Create a free account and add your first company. You can add more at any time.', 'Add each renewal with its type, number, start date and end date, or bring in your list with the Excel template.', 'When you open the page, a pop-up shows anything due within 30 days.', 'After you renew, enter the new dates so the list stays right.']),
   qa=[('What can I track?', 'Commercial registration (CR), NHRA licences, employee visas, trade and professional licences, insurance and contracts. You can also create your own types, such as a fire safety certificate.'), ('Can I track more than one company?', 'Yes. Each company has its own list, and you can see them together or one at a time.'), ('Can my staff use it?', 'Yes. Invite people by email as an editor, who can change dates, or as a viewer, who can only look.'), ('Does it send email reminders?', 'Not at the moment. The reminder is the pop-up you see when you open the page.'), ('Who can see my dates?', 'Only you and the people you invite to that company.')],
-  also=['daily-tasks', 'merge-pdf', 'edit-pdf']),
+  also=['stock', 'daily-tasks', 'merge-pdf', 'edit-pdf']),
+'stock': dict(t='Free Stock Tracker for Clinics and Shops | EassyOffice', img='renewals', app='EassyOffice Stock', cat=BIZ,
+  d='Track stock in and out for every branch, with low stock and expiry warnings, stock value in BHD and Excel import. Free, shared with your team.',
+  h1='Know what you have, and what is running out', sub='A free stock tracker for clinics, shops and offices in Bahrain and the Gulf. Record what comes in and goes out at each branch, and see low stock, expiry dates and stock value.',
+  how=('How it works', ['Create a free account and add your company. If you already use Renewals, your companies and staff are there.', 'Add each item with its unit and low stock level, or bring in your list with the Excel template.', 'Record stock in, stock out, a transfer between branches or a count. The quantity left is worked out for you.', 'When you open the page, a pop-up shows what is out, low, expired or close to expiry.']),
+  qa=[('Can I track more than one branch?', 'Yes. Type a location for each movement, such as a branch or a store room, then filter the list by it. Transfer moves stock from one to another.'), ('How do expiry dates work?', 'Enter the expiry date when stock comes in. Stock out uses the nearest expiry first, or you can pick the batch yourself. You are warned 60 days before.'), ('How is the stock value worked out?', 'By weighted average cost, in Bahraini dinars, from the unit cost you enter with each stock in.'), ('Can my staff use it?', 'Yes. Invite people by email as an editor, who can change stock, or as a viewer, who can only look. The history shows who entered each movement.'), ('Who can see my stock?', 'Only you and the people you invite to that company. They can open its renewals as well.')],
+  also=['renewals', 'daily-tasks', 'merge-pdf']),
 'daily-tasks': dict(t='Daily Task List and Notes, Free | EassyOffice', img='tasks', app='EassyOffice Daily tasks', cat=BIZ,
   d='A private daily to-do list with a note for each day. Repeat tasks every day or week, and carry over what you did not finish. Free.',
   h1='A fresh list for each working day', sub='Write down what needs doing today and tick it off. Anything unfinished moves to today, and every day has its own note.',
@@ -69,7 +75,7 @@ P = {
   d='Watch short video guides for every EassyOffice tool: edit, merge, split and compress PDFs, remove watermarks, track renewals, tasks and notes.'),
 'news/index': dict(t='Business News Summaries | EassyOffice', img='news', d='Short business news summaries for busy offices, with links to the full reports.'),
 }
-NAME = {'edit-pdf': 'Edit a PDF', 'remove-watermark': 'Remove a watermark', 'merge-pdf': 'Merge PDF files', 'split-pdf': 'Split a PDF', 'compress-pdf': 'Compress a PDF', 'renewals': 'Track renewals', 'daily-tasks': 'Plan daily tasks', 'memory-notes': 'Memory notes', 'family-budget': 'Family Budget'}
+NAME = {'edit-pdf': 'Edit a PDF', 'remove-watermark': 'Remove a watermark', 'merge-pdf': 'Merge PDF files', 'split-pdf': 'Split a PDF', 'compress-pdf': 'Compress a PDF', 'renewals': 'Track renewals', 'stock': 'Track stock', 'daily-tasks': 'Plan daily tasks', 'memory-notes': 'Memory notes', 'family-budget': 'Family Budget'}
 url = lambda k: SITE + '/' + {'index': '', 'news/index': 'news/'}.get(k, k + '.html')
 
 def head(k):
@@ -115,7 +121,7 @@ def apply(k, s):
     s = sub1(r'<!-- seo:start.*?<!-- seo:end -->', head(k), s, k + ' seo markers')
     if k == 'how-to-use': s = sub1(r'<!-- guides:start -->.*?<!-- guides:end -->', '<!-- guides:start -->' + guides() + '<!-- guides:end -->', s, 'guides')
     if 'how' in p: s = sub1(r'<!-- help:start.*?<!-- help:end -->', helptext(k), s, k + ' help markers')
-    if k in ('renewals', 'daily-tasks', 'memory-notes'): s = sub1(r'<!-- pitch:start.*?<!-- pitch:end -->', f'<!-- pitch:start --><section class="pitch"><h1>{e(p["h1"])}</h1><p>{e(p["sub"])}</p></section><!-- pitch:end -->', s, k + ' pitch markers')
+    if k in ('renewals', 'stock', 'daily-tasks', 'memory-notes'): s = sub1(r'<!-- pitch:start.*?<!-- pitch:end -->', f'<!-- pitch:start --><section class="pitch"><h1>{e(p["h1"])}</h1><p>{e(p["sub"])}</p></section><!-- pitch:end -->', s, k + ' pitch markers')
     return s
 if __name__ == '__main__':
     for k in P:

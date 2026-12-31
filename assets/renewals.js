@@ -1,23 +1,16 @@
-/* Renewals. Each company is an Appwrite team: viewers read, editors change, the owner also manages people. */
+/* Renewals. Companies and people are in company.js. */
 const SOON=30,NEW='+ Create new type';
 const LABEL={'CR (commercial registration)':'Company activity or branch','NHRA facility licence':'Facility name','NHRA professional licence':'Employee name','Employee visa':'Employee name','Work permit':'Employee name','CPR card':'Employee name','Passport':'Employee name','Insurance':'Policy name','Contract':'Contract with','Vehicle registration':'Vehicle','Other':'Name'};
-let cos=[],items=[],own=[],st='all',cur=null,T=iso(new Date());
-const low=s=>String(s??'').trim().toLowerCase(),co=id=>cos.find(c=>c.id===id),edits=()=>cos.filter(c=>c.editor),canEdit=i=>!!co(i.teamId)?.editor;
+let items=[],own=[],st='all',cur=null,T=iso(new Date());
 const types=()=>{const b=Object.keys(LABEL),x=[...own,...items.map(i=>i.type)].filter(t=>!b.includes(t));return[...b.slice(0,-1),...[...new Set(x)].sort((a,c)=>a.localeCompare(c)),'Other'];};
 const left=i=>diff(T,i.end),state=i=>left(i)<0?'x':left(i)<=SOON?'s':'ok';
 const when=n=>n<0?`Expired ${-n} day${n===-1?'':'s'} ago`:n===0?'Expires today':`${n} day${n===1?'':'s'} left`;
-const perms=t=>[Permission.read(Role.team(t)),Permission.update(Role.team(t,'editor')),Permission.delete(Role.team(t,'editor'))];
-function opts(s,a,v,all){const o=a.map(x=>Array.isArray(x)?x:[x,x]);s.replaceChildren(...(all?[el('option',{value:'',textContent:all})]:[]),...o.map(([k,t])=>el('option',{value:k,textContent:t})));s.value=v??'';if(s.selectedIndex<0)s.selectedIndex=0;}
-const pairs=a=>a.map(c=>[c.id,c.name]);
 
 /* ---------- load ---------- */
 async function pull(){
-  const list=(await teams.list([Query.limit(100)])).teams.filter(t=>t.$id.startsWith('co-'));
-  const full=await Promise.all(list.map(async t=>{const m=(await teams.listMemberships(t.$id,[Query.limit(100)])).memberships,r=m.find(x=>x.userId===me.$id)?.roles||[];return{id:t.$id,name:t.name,people:m,owner:r.includes('owner'),editor:r.includes('editor')};}));
-  const docs=await allDocs(CONFIG.renewals);
-  cos=full.sort((a,b)=>a.name.localeCompare(b.name));
-  /* a viewer cannot grant editor rights, so anything without them was not added by an editor */
-  items=docs.filter(d=>co(d.teamId)&&d.$permissions.includes(Permission.update(Role.team(d.teamId,'editor'))));
+  const full=await loadCos(),docs=await allDocs(CONFIG.renewals);
+  cos=full;
+  items=docs.filter(byEditor);
   own=me.prefs?.renewalTypes||[];
 }
 function visible(){const c=$('fCo').value,ty=$('fType').value,q=low($('fQ').value);return items.filter(i=>(!c||i.teamId===c)&&(!ty||i.type===ty)&&(!q||low(i.name+' '+(i.ref||'')).includes(q)));}
@@ -82,36 +75,8 @@ $('tyF').onsubmit=async e=>{
   $('tyD').close();draw();if(toForm){opts($('iType'),[...types(),NEW],n);prevType=n;lab();$('iName').focus();}else say(`“${n}” added. Choose it when you add a renewal.`);
 };
 
-/* ---------- companies and people ---------- */
-const coMsg=(t,bad)=>{$('coE').textContent=t||'';$('coE').classList.toggle('bad',!!bad);};
-function people(id){
-  $('coV').hidden=!cos.length;if(cos.length)opts($('coS'),pairs(cos),id||$('coS').value);const c=co($('coS').value);$('coA').hidden=!c?.owner;
-  $('coM').replaceChildren(...(c?.people||[]).map(m=>{const o=m.roles.includes('owner'),self=m.userId===me.$id,ro=m.roles.includes('editor')?'editor':'viewer',nm=m.userName||m.userEmail||'Member';
-    const s=el('select',{ariaLabel:'Access for '+nm});opts(s,[['viewer','Can view only'],['editor','Editor']],ro);s.onchange=()=>act(()=>teams.updateMembership(c.id,m.$id,[s.value]),`${nm} ${s.value==='editor'?'can now edit':'can now only view'} ${c.name}.`,c.id);
-    return el('div',{className:'mem'},el('div',{},nm+(self?' (you)':''),el('small',{textContent:(m.userEmail||'')+(m.confirm?'':' Invitation not accepted yet')})),...(o||!c.owner?[el('span',{textContent:o?'Owner':ro==='editor'?'Editor':'Can view only'})]:[s,el('button',{textContent:'Remove',ariaLabel:'Remove '+nm,onclick(){if(confirm(`Remove ${nm} from ${c.name}?`))act(()=>teams.deleteMembership(c.id,m.$id),`${nm} was removed.`,c.id);}})]));}));
-  const mineCos=cos.filter(x=>x.owner);$('inF').hidden=!mineCos.length;
-  $('inC').replaceChildren(...mineCos.map(x=>el('label',{},el('input',{type:'checkbox',value:x.id,checked:x===c}),x.name)));
-}
-async function act(run,ok,id){coMsg('Saving…');try{await run();await pull();people(id);draw();coMsg(ok);}catch(x){people(id);coMsg(why(x),true);}}
-function manage(){coMsg('');$('coN').value='';people(co($('fCo').value)?.id);$('coD').showModal();}
-$('mng').onclick=$('firstB').onclick=manage;$('coX').onclick=()=>$('coD').close();$('coS').onchange=()=>{coMsg('');people();};
-const makeCo=async n=>{const id='co-'+ID.unique();await teams.create(id,n,['owner','editor']);return id;};
-$('coF').onsubmit=async e=>{e.preventDefault();const n=$('coN').value.trim(),b=$('coF').querySelector('.main');if(!n)return;if(cos.some(c=>low(c.name)===low(n))){coMsg('That company is already in the list.',true);return;}let id;b.disabled=true;await act(async()=>{id=await makeCo(n);},`${n} was added.`);if(id){$('coN').value='';people(id);}b.disabled=false;};
-$('coR').onclick=()=>{const c=co($('coS').value),n=prompt('New company name',c.name)?.trim();if(!n||n===c.name)return;if(cos.some(x=>x!==c&&low(x.name)===low(n))){coMsg('That company is already in the list.',true);return;}act(()=>teams.updateName(c.id,n),'Company renamed.',c.id);};
-$('coDel').onclick=()=>{const c=co($('coS').value),n=items.filter(i=>i.teamId===c.id).length;if(n){coMsg(`${c.name} still has ${n} renewal${n===1?'':'s'}. Delete or move them first.`,true);return;}if(confirm(`Delete ${c.name}? Everyone loses access to it.`))act(()=>teams.delete(c.id),`${c.name} was deleted.`);};
-$('inF').onsubmit=async e=>{
-  e.preventDefault();const ids=[...$('inC').querySelectorAll(':checked')].map(x=>x.value),em=$('inE').value.trim(),nm=$('inN').value.trim(),b=$('inF').querySelector('.main');if(!ids.length){coMsg('Choose at least one company.',true);return;}
-  b.disabled=true;coMsg('Sending…');const bad=[];
-  for(const id of ids)try{await teams.createMembership(id,[$('inR').value],em,undefined,undefined,location.origin+location.pathname,nm);}catch(x){bad.push(`${co(id).name}: ${why(x)}`);}
-  try{await pull();}catch(_){}people($('coS').value);draw();if(bad.length)coMsg(bad.join(' '),true);else{coMsg(`Invitation sent to ${em}. They need to open the link in ${ids.length>1?'each email':'the email'}.`);$('inE').value=$('inN').value='';}b.disabled=false;
-};
-
 /* ---------- Excel ---------- */
 const COL=['Company','Type','Name','Reference number','Person responsible','Start date','End date','Renewal cost (BD)','Notes'];
-let X=null;const excel=()=>X||(X=new Promise((ok,no)=>{const s=el('script',{src:'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',onload:()=>ok(window.XLSX),onerror:()=>{X=null;no({});}});document.head.append(s);}));
-const xlSay=(t,bad)=>{$('xlMsg').textContent=t||'';$('xlMsg').classList.toggle('bad',!!bad);};
-$('xl').onclick=()=>{$('xlP').hidden=true;xlSay('');$('xlD').showModal();};$('xlX').onclick=()=>$('xlD').close();
-const serial=s=>Math.round((Date.UTC(...s.split('-').map((v,i)=>i===1?v-1:+v))-Date.UTC(1899,11,30))/DAY);
 async function sheet(rows,file){
   try{const L=await excel(),ws=L.utils.aoa_to_sheet([COL,...rows]);ws['!cols']=[26,28,28,18,20,13,13,18,36].map(wch=>({wch}));
     for(let r=1;r<=rows.length;r++)for(const c of['F','G']){const k=ws[c+(r+1)];if(k&&k.t==='n')k.z='dd/mm/yyyy';}
@@ -121,13 +86,6 @@ async function sheet(rows,file){
 const row=i=>[co(i.teamId).name,i.type,i.name,i.ref||'',i.who||'',serial(i.start),serial(i.end),i.cost??'',i.notes||''];
 $('xlE').onclick=()=>sheet(shown(visible()).map(row),`renewals-${T}.xlsx`);
 $('xlM').onclick=()=>sheet([],'renewals-template.xlsx');
-function readDate(v){
-  if(typeof v==='number'&&v>20000&&v<80000){const d=new Date(Date.UTC(1899,11,30)+Math.floor(v)*DAY);return`${d.getUTCFullYear()}-${String(d.getUTCMonth()+1).padStart(2,'0')}-${String(d.getUTCDate()).padStart(2,'0')}`;}
-  const s=String(v??'').trim();let m=s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/),y,o,d;if(m)[,y,o,d]=m;
-  else if((m=s.match(/^(\d{1,2})[-/. ](\d{1,2})[-/. ](\d{4})$/)))[,d,o,y]=m;
-  else if((m=s.match(/^(\d{1,2})[-/. ]([a-z]{3})[a-z]*[-/. ,]+(\d{4})$/i))){[,d,o,y]=m;o='janfebmaraprmayjunjulaugsepoctnovdec'.indexOf(o.toLowerCase())/3+1;}else return null;
-  const r=new Date(+y,o-1,+d);return r.getMonth()===o-1&&r.getDate()===+d&&+y>1950&&+y<2101?iso(r):null;
-}
 $('xlI').onclick=()=>$('xlF').click();let plan=null;
 $('xlF').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;$('xlP').hidden=true;xlSay('Reading…');

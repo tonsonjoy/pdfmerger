@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="assets/lang.css"><script src="assets/lang.js"></script>
 </head>
 <body>
-<header class="bar"><a class="brand" href="/"><img src="assets/logo.svg" alt="">EassyOffice</a><nav aria-label="Main"><span class="work"><a href="renewals.html" aria-current="page">Renewals</a><a href="daily-tasks.html">Daily tasks</a><a href="memory-notes.html">Memory notes</a><a href="family-budget.html">Family Budget</a></span><span class="rest"><a href="edit-pdf.html">Edit PDF</a><a href="pdf-tools.html">PDF tools</a><a href="news/">Blogs</a><a href="how-to-use.html">How to use</a><a href="features.html">Why us</a></span></nav><button class="lang" type="button" lang="ar" aria-label="عرض الموقع بالعربية">العربية</button></header>
+<header class="bar"><a class="brand" href="/"><img src="assets/logo.svg" alt="">EassyOffice</a><nav aria-label="Main"><span class="work"><a href="renewals.html" aria-current="page">Renewals</a><a href="stock.html">Stock</a><a href="daily-tasks.html">Daily tasks</a><a href="memory-notes.html">Memory notes</a><a href="family-budget.html">Family Budget</a></span><span class="rest"><a href="edit-pdf.html">Edit PDF</a><a href="pdf-tools.html">PDF tools</a><a href="news/">Blogs</a><a href="how-to-use.html">How to use</a><a href="features.html">Why us</a></span></nav><button class="lang" type="button" lang="ar" aria-label="عرض الموقع بالعربية">العربية</button></header>
 <main>
 <div class="who" id="who" hidden><span id="whoN"></span><button id="set">Account</button><button id="out">Log out</button></div>
 <div id="loading" class="loading">Loading…</div>
@@ -29,7 +29,7 @@
 <video controls playsinline preload="none" width="1280" height="720" poster="assets/video/renewals.webp" src="assets/video/renewals.mp4" aria-describedby="filmD"></video><p id="filmD">Shows the pop-up, the list, adding and renewing an item, Excel and inviting staff. The spoken words are on screen. <a href="how-to-use.html">See all video guides</a></p><script src="assets/film.js" defer></script></section>
 <section class="help">
   <div><h2>How it works</h2><ol><li>Create a free account and add your first company. You can add more at any time.</li><li>Add each renewal with its type, number, start date and end date, or bring in your list with the Excel template.</li><li>When you open the page, a pop-up shows anything due within 30 days.</li><li>After you renew, enter the new dates so the list stays right.</li></ol>
-  <h2>Also useful</h2><p class="also"><a href="daily-tasks.html">Plan daily tasks</a><a href="merge-pdf.html">Merge PDF files</a><a href="edit-pdf.html">Edit a PDF</a></p></div>
+  <h2>Also useful</h2><p class="also"><a href="stock.html">Track stock</a><a href="daily-tasks.html">Plan daily tasks</a><a href="merge-pdf.html">Merge PDF files</a><a href="edit-pdf.html">Edit a PDF</a></p></div>
   <div><h2>Questions</h2><h3>What can I track?</h3><p>Commercial registration (CR), NHRA licences, employee visas, trade and professional licences, insurance and contracts. You can also create your own types, such as a fire safety certificate.</p><h3>Can I track more than one company?</h3><p>Yes. Each company has its own list, and you can see them together or one at a time.</p><h3>Can my staff use it?</h3><p>Yes. Invite people by email as an editor, who can change dates, or as a viewer, who can only look.</p><h3>Does it send email reminders?</h3><p>Not at the moment. The reminder is the pop-up you see when you open the page.</p><h3>Who can see my dates?</h3><p>Only you and the people you invite to that company.</p></div>
 </section>
 <!-- help:end -->
@@ -62,7 +62,8 @@
 </section>
 </main>
 <script src="vendor/appwrite/sdk.js"></script>
-<script src="assets/work.js"></script>
-<script src="assets/renewals.js"></script>
+<script src="assets/work.js?v=2"></script>
+<script src="assets/company.js"></script>
+<script src="assets/renewals.js?v=2"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-/* The tool drum on the home page: twelve covers on an endless wheel that turns on a soft
+/* The tool drum on the home page: thirteen covers on an endless wheel that turns on a soft
    spring. Drag it, scroll the page, or point at a name in the list; click a cover to open it.
    Real links in #tags do the same job for keyboards and screen readers. */
 (() => {
@@ -34,6 +34,10 @@ const COVERS = [
 ['Renewals', 'renewals.html', 'var(--c6)', W,
   r(54, 48, 188, 150, '#000', 12, 'opacity=".18"') + r(47, 40, 188, 150, W, 12) + `<path d="M47 52a12 12 0 0 1 12-12h164a12 12 0 0 1 12 12v22H47z" fill="${K}"/>` + [84, 198].map(x => r(x - 5, 28, 10, 26, Y, 5)).join('')
   + [0, 1, 2].map(y => [0, 1, 2, 3, 4].map(x => r(64 + x * 33, 90 + y * 32, 21, 19, x === 3 && y === 1 ? O : S, 4)).join('')).join('') + `<circle cx="173.500" cy="131.500" r="23" fill="none" stroke="${O}" stroke-width="5"/>`],
+['Stock', 'stock.html', 'var(--c12)', W,
+  r(40, 178, 206, 10, K, 3) + r(40, 98, 206, 10, K, 3) + [48, 230].map(x => r(x, 24, 8, 176, K, 3)).join('')
+  + [[64, 46, 56, 52], [128, 58, 40, 40], [64, 126, 72, 52], [186, 130, 38, 48]].map(([x, y, w, h], i) => r(x, y, w, h, [Y, W, W, O][i], 4) + r(x + w / 2 - 5, y, 10, 18, [K, S, O, Y][i], 1)).join('')
+  + `<rect x="180" y="52" width="42" height="44" rx="4" fill="none" stroke="${Y}" stroke-width="4" stroke-dasharray="6 7"/>` + line('M201 65v18M192 74h18', Y, 4) + rules(74, 154, [34, 22], S, 11)],
 ['Daily tasks & notes', 'daily-tasks.html', 'var(--c7)', K,
   r(66, 40, 164, 162, '#000', 12, 'opacity=".14"') + r(59, 32, 164, 162, B, 12) + r(71, 48, 140, 134, W, 4) + r(108, 22, 66, 24, K, 7)
   + [0, 1, 2].map(i => r(83, 66 + i * 38, 24, 24, i < 2 ? O : W, 6, i < 2 ? '' : `stroke="${L}" stroke-width="3"`) + (i < 2 ? line(`M${89} ${78 + i * 38}l5 5 8-10`, W, 4) : '') + r(118, 75 + i * 38, [74, 58, 68][i], 7, i < 2 ? L : K, 3.5)).join('')],
@@ -52,7 +56,7 @@ const COVERS = [
 
 const stage = document.getElementById('drum'), tags = [...document.querySelectorAll('#tags a')];
 if (!stage) return;
-const SIDE = 282, R = 698, EYE = 1510, STEP = 30, OMEGA = 8.5, REST = STEP + 4.35;
+const SIDE = 282, STEP = 360 / COVERS.length, R = 758, OMEGA = 8.5, REST = STEP + 4.35;
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
 const axis = document.createElement('div'); axis.className = 'axis';
 const wheel = document.createElement('div'); wheel.className = 'wheel'; axis.append(wheel); stage.append(axis);
@@ -73,7 +77,7 @@ function size() {
 }
 function draw() {
   wheel.style.transform = `translateZ(${-R * k}px) rotateX(${angle}deg)`;
-  const n = ((Math.round(angle / STEP) % 12) + 12) % 12;
+  const n = ((Math.round(angle / STEP) % COVERS.length) + COVERS.length) % COVERS.length;
   if (n !== live) { live = n; tags.forEach(t => t.classList.toggle('on', t.getAttribute('href') === COVERS[n][1])); }
 }
 function frame(now) {

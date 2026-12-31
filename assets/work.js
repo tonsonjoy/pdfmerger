@@ -1,6 +1,6 @@
 /* Shared by Renewals and Daily tasks: login, account settings and small helpers.
    Who can read or change what is enforced by Appwrite, not by this page. */
-const CONFIG={endpoint:'https://fra.cloud.appwrite.io/v1',projectId:'6b1f048b003267b65cc6',db:'eassyoffice-family',renewals:'renewals',tasks:'tasks',notes:'daynotes'};
+const CONFIG={endpoint:'https://fra.cloud.appwrite.io/v1',projectId:'6b1f048b003267b65cc6',db:'eassyoffice-family',renewals:'renewals',tasks:'tasks',notes:'daynotes',stock:'stockitems',moves:'stockmoves'};
 const{Client,Account,Databases,Teams,ID,Query,Permission,Role}=Appwrite;
 const client=new Client().setEndpoint(CONFIG.endpoint).setProject(CONFIG.projectId),account=new Account(client),db=new Databases(client),teams=new Teams(client);
 const $=i=>document.getElementById(i),DAY=864e5;

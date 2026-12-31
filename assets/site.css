@@ -20,3 +20,4 @@ button,input,select{font:inherit;color:inherit}
 .bar nav a[aria-current]{color:var(--ink);background:#fff}
 .bar nav a{white-space:nowrap}
 @media(max-width:1180px){.bar{flex-wrap:wrap;gap:8px;padding-block:12px}.bar nav{flex:0 0 100%;overflow-x:auto;scrollbar-width:none;margin:0 -8px}.bar nav::-webkit-scrollbar{display:none}.bar .rest{margin-left:0}.bar nav a{padding:8px 10px}}
+@media(min-width:1181px) and (max-width:1420px){.bar{gap:14px}.bar nav,.bar nav span{gap:0}.bar nav a{padding:8px 7px;font-size:14.5px}}

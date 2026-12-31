@@ -7,9 +7,9 @@
 #drum .axis,#drum .wheel{position:absolute;width:0;height:0;transform-style:preserve-3d}
 #drum .axis{left:68%;top:50%}
 .plate{position:absolute;display:block;width:calc(282px*var(--k,1));height:calc(282px*var(--k,1));left:calc(-141px*var(--k,1));top:calc(-141px*var(--k,1));
-  transform:rotateX(var(--turn)) translateZ(calc(698px*var(--k,1)));backface-visibility:hidden;-webkit-backface-visibility:hidden;text-decoration:none;cursor:inherit}
+  transform:rotateX(var(--turn)) translateZ(calc(758px*var(--k,1)));backface-visibility:hidden;-webkit-backface-visibility:hidden;text-decoration:none;cursor:inherit}
 .plate:not(.back){cursor:pointer}.held .plate{cursor:grabbing}
-.plate.back{transform:rotateX(var(--turn)) translateZ(calc(698px*var(--k,1))) rotateX(180deg);pointer-events:none}
+.plate.back{transform:rotateX(var(--turn)) translateZ(calc(758px*var(--k,1))) rotateX(180deg);pointer-events:none}
 .plate svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .plate strong{position:absolute;inset-inline:calc(22px*var(--k,1));bottom:calc(18px*var(--k,1));font:700 calc(27px*var(--k,1))/1.1 var(--display);letter-spacing:-.4px}
 .home #tags{position:absolute;inset-inline-end:var(--side);top:50%;transform:translateY(-50%);margin-top:20px;display:flex;flex-direction:column;align-items:flex-start;gap:0;z-index:3;width:max-content;max-width:none}
@@ -33,12 +33,12 @@ html[dir=rtl] .home .say{left:auto;right:var(--side);margin:20px 0 0}html[dir=rt
 @media(prefers-reduced-motion:reduce){.home #tags a{transition:none}}
 @media(max-width:1000px){#drum{-webkit-mask:linear-gradient(transparent,#000 28px calc(100% - 28px),transparent);mask:linear-gradient(transparent,#000 28px calc(100% - 28px),transparent)}}
 
-/* ===== Colours: page, ink, accent, and the twelve covers ===== */
-.home .side.ren{background:var(--s0)}.home .side.day{background:var(--s1)}.home .side.mem{background:var(--s2)}.home .side{background:var(--s3)}
+/* ===== Colours: page, ink, accent, and the thirteen covers ===== */
+.home .side.ren{background:var(--s0)}.home .side.day{background:var(--s1)}.home .side.sto{background:var(--s4)}.home .side.mem{background:var(--s2)}.home .side{background:var(--s3)}
 .home .side p{color:var(--ink-2)}.home .pdf li a:hover{background:var(--mist)}
 .home .news{background:var(--ink)}.home .news .newshead p,.home .news .sum{color:#ffffffc4}
 .home .news .newshead .cta{color:var(--ink)}.home .news .newshead .cta:hover{background:var(--c-hi)}
-body.home{--page:#EDF2F8;--wall:#EDF2F8;--ink:#12213A;--ink-2:#4A5A72;--line:#D3DDE9;--line-2:#B4C4D6;--teal:#1D4F91;--teal-dk:#163D70;--mist:#DCE8F6;--moon:#9CC9F2;--c-hi:#9CC9F2;--c-s:#D5E1EE;--c-l:#AFC2D7;--c-t:#DCE8F6;--c-b:#2C4A70;--c0:#24406B;--c1:#1D4F91;--c2:#BFD8F2;--c3:#12213A;--c4:#F3CD62;--c5:#3F7484;--c6:#163D70;--c7:#D3DEEA;--c8:#5661A8;--c9:#0F6B78;--c10:#9CC9F2;--c11:#FFFFFF;--s0:#D9E7F6;--s1:#D9ECEC;--s2:#E1E3F5;--s3:#FBEFC9}
+body.home{--page:#EDF2F8;--wall:#EDF2F8;--ink:#12213A;--ink-2:#4A5A72;--line:#D3DDE9;--line-2:#B4C4D6;--teal:#1D4F91;--teal-dk:#163D70;--mist:#DCE8F6;--moon:#9CC9F2;--c-hi:#9CC9F2;--c-s:#D5E1EE;--c-l:#AFC2D7;--c-t:#DCE8F6;--c-b:#2C4A70;--c0:#24406B;--c1:#1D4F91;--c2:#BFD8F2;--c3:#12213A;--c4:#F3CD62;--c5:#3F7484;--c6:#163D70;--c7:#D3DEEA;--c8:#5661A8;--c9:#0F6B78;--c10:#9CC9F2;--c11:#FFFFFF;--c12:#2F6B4F;--s4:#DDEEE3;--s0:#D9E7F6;--s1:#D9ECEC;--s2:#E1E3F5;--s3:#FBEFC9}
 /* ===== Life on the page (motion.js): opening movement, floating bar, gentle hovers ===== */
 .home main{overflow-x:clip}.home .news{z-index:1}
 @media(min-width:1181px){
@@ -59,3 +59,4 @@ body.home{--page:#EDF2F8;--wall:#EDF2F8;--ink:#12213A;--ink-2:#4A5A72;--line:#D3
 @keyframes roll-in{from{opacity:0;translate:0 .7em;rotate:x -85deg}}
 @keyframes float-in{from{opacity:0;translate:0 18px}}
 @keyframes drop-in{from{opacity:0;translate:0 -24px}}
+@media(min-width:1001px){.home .pdf{grid-row:span 5;align-self:stretch;display:flex;flex-direction:column}.home .pdf ul{flex:1;display:grid}.home .pdf li{display:grid}.home .pdf li a{align-items:center}}
