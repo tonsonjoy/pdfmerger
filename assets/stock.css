@@ -14,7 +14,7 @@ html[dir=rtl] :is(#list td:nth-child(3) .tag,.facts b,.lines .tag,#worth b){dire
 /* purchase, sale, suppliers and report */
 .acts.more{margin:-6px 0 18px}#mK{grid-template-columns:repeat(3,1fr)}
 #ent,#rpt{width:min(1060px,calc(100vw - 24px))}#ent h3,#par h3,#rpt h3{font:600 17px/1.3 var(--body)}#ent h3{margin:18px 0 8px}#rpt h3{margin-top:20px}
-#ent label,#par label,#rpt label{display:block;font-weight:500;font-size:15px}#ent :is(input,select),#par select,#rpt :is(input,select){margin-top:4px;font-weight:400}
+#ent label,#par label,#cas label,#rpt label{display:block;font-weight:500;font-size:15px}#ent :is(input,select),#par select,#cas select,#rpt :is(input,select){margin-top:4px;font-weight:400}
 .g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px 14px;margin-top:14px}
 #ent summary{cursor:pointer;color:var(--teal-dk);font-weight:500;padding:14px 0 2px}
 .ln{display:grid;gap:8px 10px;align-items:end;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}.ln.in{grid-template-columns:minmax(190px,2.4fr) repeat(3,minmax(80px,1fr)) minmax(140px,1.2fr) auto}.ln.out{grid-template-columns:minmax(200px,2.4fr) minmax(90px,1fr) minmax(170px,1.6fr) auto}
@@ -26,3 +26,4 @@ html[dir=rtl] :is(#list td:nth-child(3) .tag,.facts b,.lines .tag,#worth b){dire
 #rT{display:table;min-width:max-content}#rT thead{display:table-header-group}#rT tbody{display:table-row-group}#rT tr{display:table-row}#rT :is(th,td){display:table-cell;padding:9px 12px;border-bottom:1px solid var(--line)}#rT :is(th,td):not(:first-child){text-align:end}#rT td:first-child{max-width:260px}#rT td small{display:block}
 @media(max-width:800px){.ln.in,.ln.out{grid-template-columns:1fr 1fr}.ln .item,.ln-e{grid-column:1/-1}.ln-e{justify-content:space-between}#ent{padding:18px 16px}.head>.acts{width:100%}.head>.acts button{flex:1}}
 html[dir=rtl] :is(.ln-t,#eSum){direction:ltr;unicode-bidi:isolate}
+.ln.new .ln-e{grid-row:1;grid-column:6}@media(max-width:800px){.ln.new .ln-e{grid-row:auto;grid-column:1/-1}}#cL{margin-top:12px}

@@ -34,7 +34,7 @@
 <!-- help:end -->
 <section id="app" hidden>
   <div class="head"><h1>Stock</h1><div class="acts"><button id="buy" class="main ed">New purchase</button><button id="sell" class="main ed">Sell to branch</button></div></div>
-  <div class="acts more"><button id="addItem" class="ed">Add item</button><button id="pty" class="ed">Suppliers and branches</button><button id="rep">Report</button><button id="xl">Excel</button><button id="mng">Companies and people</button></div>
+  <div class="acts more"><button id="addItem" class="ed">Add item</button><button id="pty" class="ed">Suppliers and branches</button><button id="cat" class="ed">Categories</button><button id="rep">Report</button><button id="xl">Excel</button><button id="mng">Companies and people</button></div>
   <div id="first" class="empty" hidden><h2>Add your first company</h2><p>Every item belongs to a company. You can add more companies later.</p><br><button class="main" id="firstB">Add company</button></div>
   <div id="work"><div class="status" id="status" role="group" aria-label="Filter by status"></div>
   <div class="filters"><select id="fCo" aria-label="Company"></select><select id="fLoc" aria-label="Location"></select><select id="fCat" aria-label="Category"></select><input id="fQ" type="search" placeholder="Search name, code or supplier" aria-label="Search name, code or supplier"></div>
@@ -44,11 +44,11 @@
 <dialog id="dlg" aria-labelledby="dT"><h2 id="dT"></h2><form class="f" id="form">
   <label class="wide">Company<select id="iCo" required></select></label>
   <label class="wide">Item name<input id="iName" required maxlength="120"></label>
-  <label>Code or barcode<input id="iCode" maxlength="60"></label><label>Category<input id="iCat" maxlength="60" list="catL"></label>
+  <label>Code or barcode<input id="iCode" maxlength="60"></label><label>Category<select id="iCat"></select></label>
   <label>Unit<input id="iUnit" maxlength="20" list="unitL"></label><label>Supplier<input id="iSup" maxlength="100"></label>
   <label class="wide">Low stock level, for all locations together<input type="number" id="iMin" min="0" max="99999999" step="any" inputmode="decimal" placeholder="Warn me at this number or below"></label>
   <label class="wide">Notes<textarea id="iN" maxlength="1000"></textarea></label><p class="err" id="iErr" role="alert"></p>
-  <div class="dacts wide"><button type="button" class="del" id="iDel">Delete</button><button type="button" id="iX">Cancel</button><button class="main">Save</button></div></form><datalist id="catL"></datalist><datalist id="unitL"></datalist></dialog>
+  <div class="dacts wide"><button type="button" class="del" id="iDel">Delete</button><button type="button" id="iX">Cancel</button><button class="main">Save</button></div></form><datalist id="unitL"></datalist></dialog>
 <dialog id="mv" aria-labelledby="mT"><h2 id="mT" translate="no"></h2><div id="mK" role="group" aria-label="Movement"></div><form class="f" id="mF">
   <label><span id="mQL">Quantity</span><input type="number" id="mQ" required max="99999999" step="any" inputmode="decimal"></label><label>Date<input type="date" id="mD" required></label>
   <label class="wide"><span id="mLL">Location</span><input id="mL" required maxlength="60" list="locL" autocomplete="off"></label><p class="wide" id="mH"></p>
@@ -68,6 +68,8 @@
   <datalist id="itemL"></datalist><datalist id="reqL"></datalist><datalist id="docL"></datalist><datalist id="depL"></datalist></dialog>
 <dialog id="par" aria-labelledby="pT"><h2 id="pT">Suppliers and branches</h2><p class="sub">Save each one once, then pick it from the list.</p><label id="pCB">Company<select id="pC"></select></label>
   <div class="head2"><h3>Suppliers</h3><button id="pSA">Add supplier</button></div><ul class="lines" id="pS"></ul><div class="head2"><h3>Branches you sell to</h3><button id="pBA">Add branch</button></div><ul class="lines" id="pB"></ul><div class="dacts"><button id="pX">Close</button></div></dialog>
+<dialog id="cas" aria-labelledby="cT"><h2 id="cT">Categories</h2><p class="sub">Group your items, then filter the list by category.</p><label id="cCB">Company<select id="cC"></select></label><ul class="lines" id="cL"></ul><div class="dacts"><button id="cX">Close</button><button id="cA" class="main">Add category</button></div></dialog>
+<dialog id="ca" aria-labelledby="caT"><h2 id="caT"></h2><form class="f" id="caF"><label class="wide"><span id="caNL">Name</span><input id="caN" required maxlength="300"></label><p class="err" id="caE" role="alert"></p><div class="dacts wide"><button type="button" class="del" id="caDel">Delete</button><button type="button" id="caX">Cancel</button><button class="main">Save</button></div></form></dialog>
 <dialog id="pa" aria-labelledby="paT"><h2 id="paT"></h2><form class="f" id="paF"><label class="wide"><span id="paNL">Name</span><input id="paN" required maxlength="300"></label><label>Contact person<input id="paC" maxlength="100"></label><label>Phone<input id="paP" type="tel" maxlength="40"></label><label class="wide">VAT or CR number<input id="paV" maxlength="40"></label><label class="wide">Notes<textarea id="paO" maxlength="500"></textarea></label>
   <p class="err" id="paE" role="alert"></p><div class="dacts wide"><button type="button" class="del" id="paDel">Delete</button><button type="button" id="paX">Cancel</button><button class="main">Save</button></div></form></dialog>
 <dialog id="rpt" aria-labelledby="rH"><h2 id="rH">Stock report</h2><div class="filters"><label id="rCB">Company<select id="rC"></select></label><label>Period<select id="rQ"></select></label><label>From<input type="date" id="rA"></label><label>To<input type="date" id="rU"></label><button id="rX" class="main">Download Excel</button></div>

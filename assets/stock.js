@@ -52,7 +52,8 @@ const dated=(i,loc)=>lots(i,loc).filter(x=>x.exp&&x.q>0).sort((a,b)=>a.exp.local
 const soon=(i,loc)=>dated(i,loc).filter(x=>diff(T,x.exp)<=NEAR);
 const spell=n=>n<0?`Expired ${-n} day${n===-1?'':'s'} ago`:n===0?'Expires today':`${n} day${n===1?'':'s'} left`;
 const places=team=>{const m=new Map();for(const x of moves)if(!team||x.teamId===team)for(const n of[x.loc,x.to])if(n&&!m.has(low(n)))m.set(low(n),n);return[...m.values()].sort((a,b)=>a.localeCompare(b));};
-const cats=()=>{const m=new Map();for(const i of items)if(i.category&&!m.has(low(i.category)))m.set(low(i.category),i.category);return[...m.values()].sort((a,b)=>a.localeCompare(b));};
+const cats=team=>{const m=new Map(),add=n=>{if(n&&!m.has(low(n)))m.set(low(n),n);};parties.filter(p=>p.kind==='category'&&(!team||p.teamId===team)).forEach(p=>add(p.name));items.filter(i=>!team||i.teamId===team).forEach(i=>add(i.category));return[...m.values()].sort((a,b)=>a.localeCompare(b));};
+const catList=(sel,team,v)=>{const a=cats(team);opts(sel,[['','No category'],...a.map(n=>[n,n]),[NEWP,'+ New category']],a.find(n=>low(n)===low(v))||'');};
 
 /* ---------- the list ---------- */
 const fits={x:i=>level(i)==='x',s:i=>level(i)==='s',e:i=>soon(i,$('fLoc').value).length>0,all:()=>true,due:i=>level(i)!=='ok'||soon(i).length>0};
@@ -60,7 +61,7 @@ function visible(){const c=$('fCo').value,l=$('fLoc').value,g=$('fCat').value,q=
   return items.filter(i=>(!c||i.teamId===c)&&(!l||lots(i,l).length)&&(!g||low(i.category)===low(g))&&(!q||low(`${i.name} ${i.code||''} ${i.supplier||''}`).includes(q)));}
 const shown=b=>b.filter(fits[st]).sort((a,b)=>a.name.localeCompare(b.name));
 function draw(){
-  work();opts($('fCo'),pairs(cos),$('fCo').value,'All companies');opts($('fLoc'),places($('fCo').value),$('fLoc').value,'All locations');opts($('fCat'),cats(),$('fCat').value,'All categories');
+  work();opts($('fCo'),pairs(cos),$('fCo').value,'All companies');opts($('fLoc'),places($('fCo').value),$('fLoc').value,'All locations');opts($('fCat'),cats($('fCo').value),$('fCat').value,'All categories');
   $('first').hidden=cos.length>0;$('work').hidden=!cos.length;document.querySelectorAll('.ed').forEach(b=>b.hidden=!edits().length);$('xl').hidden=$('rep').hidden=!cos.length;
   const base=visible(),loc=$('fLoc').value;
   $('status').replaceChildren(...[['x','Out of stock'],['s','Low stock'],['e','Expired, or expires in 60 days'],['all','All items']].map(([k,l])=>el('button',{className:k==='e'?'s':k,ariaPressed:String(st===k),onclick(){st=k;draw();}},el('b',{textContent:base.filter(fits[k]).length}),el('span',{textContent:l}))));
@@ -100,7 +101,7 @@ const fill=(id,a)=>$(id).replaceChildren(...a.map(v=>el('option',{value:v})));
 function edit(i){
   cur=i||null;$('dT').textContent=i?'Edit item':'Add item';$('iErr').textContent='';$('iDel').hidden=!i;
   opts($('iCo'),pairs(i?cos:edits()),i?.teamId||(co($('fCo').value)?.editor?$('fCo').value:edits()[0].id));$('iCo').disabled=!!i;
-  fill('catL',cats());fill('unitL',UNITS);$('iName').value=i?.name||'';$('iCode').value=i?.code||'';$('iCat').value=i?.category||$('fCat').value;$('iUnit').value=i?.unit??'pcs';$('iMin').value=i?.min??'';$('iSup').value=i?.supplier||'';$('iN').value=i?.notes||'';$('dlg').showModal();
+  catList($('iCat'),$('iCo').value,i?.category||$('fCat').value);fill('unitL',UNITS);$('iName').value=i?.name||'';$('iCode').value=i?.code||'';$('iUnit').value=i?.unit??'pcs';$('iMin').value=i?.min??'';$('iSup').value=i?.supplier||'';$('iN').value=i?.notes||'';$('dlg').showModal();
 }
 const twin=(team,name,code,not)=>items.find(i=>i!==not&&i.teamId===team&&low(i.name)===low(name)&&low(i.code)===low(code));
 $('form').onsubmit=async e=>{
@@ -178,11 +179,12 @@ $('eC').onchange=()=>{$('eLs').replaceChildren();entryCo();line();};
 function line(i){
   const buy=en==='in',f=(t,c,p={},w='')=>{const n=el(p.select?'select':'input',{className:c,...(p.select?{}:p)});return[el('label',{className:w},t,n),n];},num={type:'number',step:'any',min:0,max:99999999,inputMode:'decimal'};
   const[a,n]=f('Item','n',{maxLength:180,autocomplete:'off',placeholder:'Name or code'},'item');n.setAttribute('list','itemL');
-  const[b,q]=f('Quantity','q',num),[c,u]=f('Unit','u',{maxLength:20,value:'pcs'}),[d,free]=f('Free (FOC)','free',num),[g,price]=f('Unit cost (BD)','price',num),[h,exp]=f('Expiry','exp',{type:'date',max:'2100-12-31'}),[k,bat]=f('Batch','bat',{select:true});
+  const[b,q]=f('Quantity','q',num),[c,u]=f('Unit','u',{maxLength:20,value:'pcs'}),[d,free]=f('Free (FOC)','free',num),[g,price]=f('Unit cost (BD)','price',num),[h,exp]=f('Expiry','exp',{type:'date',max:'2100-12-31'}),[k,bat]=f('Batch','bat',{select:true}),[y,cat]=f('Category','cat',{select:true});
+  catList(cat,$('eC').value,'');cat.onchange=()=>{if(cat.value===NEWP){cat.value='';catForm($('eC').value,'',n=>document.querySelectorAll('#eLs .cat').forEach(z=>catList(z,$('eC').value,z===cat?n:z.value)));}};
   u.setAttribute('list','unitL');const note=el('p',{className:'ln-n'}),tot=el('b',{className:'ln-t'}),x=el('button',{type:'button',className:'ln-x',textContent:'Remove',onclick(){box.remove();if(!$('eLs').children.length)line();totals();}});
-  const box=el('div',{className:'ln '+(buy?'in':'out')},a,b,...(buy?[c,d,g,h]:[k]),el('div',{className:'ln-e'},tot,x),note);
-  box.read=()=>{const it=lookup($('eC').value,n.value);return{box,it,text:n.value.trim(),q:R(+q.value||0),free:buy?R(+free.value||0):0,price:price.value===''?null:+price.value,exp:buy?exp.value:k.hidden?ANY:bat.value,unit:u.value.trim(),raw:q.value+free.value+price.value};};
-  const look=()=>{const v=box.read(),loc=$('eL').value.trim();c.hidden=!!v.it||!v.text;note.className='ln-n';note.replaceChildren();k.hidden=true;
+  const box=el('div',{className:'ln '+(buy?'in':'out')},a,b,...(buy?[d,g,h,c,y]:[k]),el('div',{className:'ln-e'},tot,x),note);
+  box.read=()=>{const it=lookup($('eC').value,n.value);return{box,it,text:n.value.trim(),q:R(+q.value||0),free:buy?R(+free.value||0):0,price:price.value===''?null:+price.value,exp:buy?exp.value:k.hidden?ANY:bat.value,unit:u.value.trim(),cat:cat.value,raw:q.value+free.value+price.value};};
+  const look=()=>{const v=box.read(),loc=$('eL').value.trim();c.hidden=y.hidden=!!v.it||!v.text;box.classList.toggle('new',!c.hidden);note.className='ln-n';note.replaceChildren();k.hidden=true;
     if(v.it&&buy){const z=lastBuy(v.it);note.append(el('span',{textContent:z?`Last bought at BD ${bd(z.cost)} on ${showDate(z.date)}`:'First purchase of this item'}));}
     else if(v.it){const l=batches(bat,v.it,loc,'Nearest expiry first');k.hidden=!l.some(x=>x.exp);const s=S[v.it.$id];note.append(el('span',{textContent:`In stock here: ${withUnit(sum(l),v.it)}`}),' ',el('span',{textContent:s.cost==null?'No purchase cost yet':`Purchase cost BD ${bd(s.cost)} each`}));}
     else if(v.text){note.append(el('span',{textContent:buy?'New item. It will be added to your list.':'This item is not in your list.'}));if(!buy)note.className='ln-n bad';}totals();};
@@ -209,7 +211,7 @@ $('eF').onsubmit=async e=>{
   const b=$('eF').querySelector('.main'),n=l.length;b.disabled=true;last={...last,team,loc,[partyKind()]:who};let i=0;
   const head=buy?{party:who,inv:t('eInv'),po:t('ePo'),reqDate:$('eRd').value,reqBy:t('eRb'),doctor:t('eDr'),dept:t('eDp')}:{party:who,inv:t('eInv')};
   try{for(const v of l){b.textContent=`Saving ${++i} of ${n}…`;
-      const it=v.it||lookup(team,v.text)||await patient(()=>saveItem({teamId:team,name:v.text.slice(0,120),code:'',category:'',unit:v.unit,min:null,supplier:who,notes:''}));
+      const it=v.it||lookup(team,v.text)||await patient(()=>saveItem({teamId:team,name:v.text.slice(0,120),code:'',category:v.cat,unit:v.unit,min:null,supplier:who,notes:''}));
       await patient(()=>saveMove(it,{kind:en,loc,date:$('eD').value,note:t('eN'),qty:R(v.q+v.free),exp:v.exp,...(buy?{free:v.free,cost:v.q?v.price:0}:{}),...head}));v.box.remove();}
     $('ent').close();draw();if($('det').open){const d=items.find(x=>x.$id===shownId);if(d)details(d);}say(buy?`Purchase saved: ${n} item${n===1?'':'s'}.`:`Sold to ${who}: ${n} item${n===1?'':'s'}.`);
   }catch(x){draw();fill('itemL',items.filter(y=>y.teamId===team).map(label));bad(`${i>1?`${i-1} saved. The items below are not saved yet. `:''}${why(x)}`);}b.disabled=false;b.textContent='Save';
@@ -238,6 +240,32 @@ function partyDraw(){
 }
 $('pty').onclick=()=>{opts($('pC'),pairs(edits()),$('fCo').value||last.team||edits()[0].id);$('pCB').hidden=edits().length<2;partyDraw();$('par').showModal();};
 $('pC').onchange=partyDraw;$('pX').onclick=()=>$('par').close();$('pSA').onclick=()=>party('supplier');$('pBA').onclick=()=>party('branch');
+
+/* ---------- categories: chosen from a list on each item, so the same one is never spelled two ways ---------- */
+let cOld='',cTeam='',cDone=null;
+function catForm(team,old,done){cTeam=team;cOld=old||'';cDone=done||null;$('caT').textContent=old?'Edit category':'New category';$('caNL').textContent=old?'Name':'Name. For several categories, put commas between them.';$('caN').value=cOld;$('caE').textContent='';$('caDel').hidden=!old;$('ca').showModal();$('caN').focus();}
+const catSaved=n=>parties.find(p=>p.kind==='category'&&p.teamId===cTeam&&low(p.name)===low(n)),catItems=(team,n)=>items.filter(i=>i.teamId===team&&low(i.category)===low(n));
+$('caF').onsubmit=async e=>{
+  e.preventDefault();const b=$('caF').querySelector('.main'),v=$('caN').value.trim(),list=(cOld?[v]:v.split(/[,،\n]/)).map(x=>x.trim().slice(0,60)).filter(Boolean);
+  if(!list.length){$('caE').textContent='Enter a name.';return;}const dup=list.find((n,x)=>list.findIndex(m=>low(m)===low(n))<x||low(n)!==low(cOld)&&cats(cTeam).some(c=>low(c)===low(n)));if(dup){$('caE').textContent=`${dup} is already saved.`;return;}
+  b.disabled=true;try{
+    const old=cOld&&catSaved(cOld);
+    if(old)parties[parties.indexOf(old)]=await patient(()=>db.updateDocument(CONFIG.db,PARTIES,old.$id,{name:list[0]}));
+    else for(const name of list)parties.push(await patient(()=>db.createDocument(CONFIG.db,PARTIES,ID.unique(),{teamId:cTeam,kind:'category',name},perms(cTeam))));
+    if(cOld)for(const i of catItems(cTeam,cOld))await patient(()=>saveItem({category:list[0]},i)); // the items follow the new name
+    $('ca').close();draw();cDone?.(list[0]);if($('cas').open)catDraw();say('Saved.');
+  }catch(x){$('caE').textContent=why(x);}b.disabled=false;
+};
+$('caN').oninput=()=>{$('caE').textContent='';};$('caX').onclick=()=>$('ca').close();
+$('caDel').onclick=async()=>{
+  const n=catItems(cTeam,cOld).length,p=catSaved(cOld);if(n){$('caE').textContent=`${n} item${n===1?' uses':'s use'} this category. Change ${n===1?'it':'them'} first.`;return;}
+  if(!p||!confirm(`Delete “${cOld}”? This cannot be undone.`))return;try{await db.deleteDocument(CONFIG.db,PARTIES,p.$id);parties=parties.filter(x=>x!==p);$('ca').close();draw();catDraw();say('Deleted.');}catch(x){$('caE').textContent=why(x);}
+};
+function catDraw(){const team=$('cC').value,a=cats(team);$('cL').replaceChildren(...(a.length?a.map(n=>{const k=catItems(team,n).length;return el('li',{},el('div',{},el('strong',{translate:false},n),el('small',{textContent:`${k} item${k===1?'':'s'}`})),el('button',{textContent:'Edit',ariaLabel:'Edit '+n,onclick:()=>catForm(team,n)}));}):[el('li',{},'No categories yet.')]));}
+$('cat').onclick=()=>{opts($('cC'),pairs(edits()),$('fCo').value||last.team||edits()[0].id);$('cCB').hidden=edits().length<2;catDraw();$('cas').showModal();};
+$('cC').onchange=catDraw;$('cX').onclick=()=>$('cas').close();$('cA').onclick=()=>catForm($('cC').value);
+$('iCat').onchange=()=>{if($('iCat').value===NEWP){$('iCat').value='';catForm($('iCo').value,'',n=>catList($('iCat'),$('iCo').value,n));}};
+$('iCo').onchange=()=>catList($('iCat'),$('iCo').value,$('iCat').value);
 
 /* ---------- report between any two dates: opening, purchased, sold to each branch, closing ---------- */
 let rp=null;
