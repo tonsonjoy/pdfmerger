@@ -239,41 +239,49 @@ function partyDraw(){
 $('pty').onclick=()=>{opts($('pC'),pairs(edits()),$('fCo').value||last.team||edits()[0].id);$('pCB').hidden=edits().length<2;partyDraw();$('par').showModal();};
 $('pC').onchange=partyDraw;$('pX').onclick=()=>$('par').close();$('pSA').onclick=()=>party('supplier');$('pBA').onclick=()=>party('branch');
 
-/* ---------- monthly report: opening, purchased, sold to each branch, closing ---------- */
-const MON=m=>new Date(+m.slice(0,4),+m.slice(5)-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'});
+/* ---------- report between any two dates: opening, purchased, sold to each branch, closing ---------- */
 let rp=null;
 function report(){
-  const team=$('rC').value,m=$('rM').value,from=m+'-01',till=m+'-31',mine=moves.filter(x=>x.teamId===team),val=s=>Math.max(0,s.qty)*(s.cost||0);
+  const team=$('rC').value,from=$('rA').value,till=$('rU').value,wrong=!from||!till?'Choose both dates.':from>till?'The From date must be before the To date.':'';
+  $('rErr').textContent=wrong;$('rBody').hidden=!!wrong;$('rX').hidden=!!wrong;if(wrong)return;
+  const mine=moves.filter(x=>x.teamId===team),val=s=>Math.max(0,s.qty)*(s.cost||0);
   const A=calc(mine.filter(x=>x.date<from)),Z=calc(mine.filter(x=>x.date<=till)),mon=mine.filter(x=>x.date>=from&&x.date<=till);work();
   const sold=mon.filter(x=>x.kind==='out'&&x.party),br=[...new Map(sold.map(x=>[low(x.party),x.party])).values()].sort((a,b)=>a.localeCompare(b));
   const rows=items.filter(i=>i.teamId===team).sort((a,b)=>a.name.localeCompare(b.name)).map(i=>{
     const a=A[i.$id],z=Z[i.$id],q=mon.filter(x=>x.itemId===i.$id),b=q.filter(x=>x.kind==='in'),o=q.filter(x=>x.kind==='out'&&x.party),t=(l,f)=>l.reduce((s,x)=>s+(f(x)||0),0);
     const r={i,oq:a.qty,ov:val(a),pq:R(t(b,x=>x.qty)),pf:R(t(b,x=>x.free)),pv:t(b,x=>x.$v),sb:br.map(n=>R(t(o.filter(x=>low(x.party)===low(n)),x=>x.qty))),sq:R(t(o,x=>x.qty)),sv:t(o,x=>x.$v),cq:z.qty,cv:val(z),cost:z.cost};
     r.xq=R(r.cq-r.oq-r.pq+r.sq);r.xv=r.cv-r.ov-r.pv+r.sv;if(Math.abs(r.xv)<.0005)r.xv=0;return r;}).filter(r=>r.oq||r.pq||r.sq||r.cq||r.xq);
-  const add=k=>rows.reduce((s,r)=>s+r[k],0);rp={team,m,mon,br,rows,sold};
+  const add=k=>rows.reduce((s,r)=>s+r[k],0);rp={from,till,mon,br,rows,sold};
   const fact=(l,v)=>el('div',{},el('small',{textContent:l}),el('b',{translate:false},'BD '+bd(v)));
   $('rF').replaceChildren(fact('Opening stock',add('ov')),fact('Purchases',add('pv')),fact('Sold, at purchase cost',add('sv')),...(add('xv')?[fact('Counts and write offs',add('xv'))]:[]),fact('Closing stock',add('cv')));
-  $('rB').replaceChildren(...(br.length?br.map(n=>{const l=sold.filter(x=>low(x.party)===low(n));return el('li',{},el('div',{},el('strong',{translate:false},n),el('small',{textContent:`${l.length} line${l.length===1?'':'s'}`})),el('span',{className:'tag'},'BD '+bd(l.reduce((s,x)=>s+(x.$v||0),0))));}):[el('li',{},'Nothing sold to a branch this month.')]));
+  $('rB').replaceChildren(...(br.length?br.map(n=>{const l=sold.filter(x=>low(x.party)===low(n));return el('li',{},el('div',{},el('strong',{translate:false},n),el('small',{textContent:`${l.length} line${l.length===1?'':'s'}`})),el('span',{className:'tag'},'BD '+bd(l.reduce((s,x)=>s+(x.$v||0),0))));}):[el('li',{},'Nothing sold to a branch in these dates.')]));
   const c=n=>n?qty(n):'',td=(v,o={})=>el('td',{className:'num',...o},v);
   $('rT').replaceChildren(el('thead',{},el('tr',{},...['Item','Opening','Purchased'].map(t=>el('th',{textContent:t})),...br.map(n=>el('th',{translate:false},n)),...['Other','Closing','Unit cost (BD)','Closing value (BD)'].map(t=>el('th',{textContent:t})))),
     el('tbody',{},...rows.map(r=>el('tr',{},el('td',{},el('strong',{translate:false},r.i.name),el('small',{translate:false},r.i.unit||'')),td(c(r.oq)),td(c(r.pq)),...r.sb.map(n=>td(c(n))),td(c(r.xq)),td(qty(r.cq)),td(r.cost==null?'':bd(r.cost)),td(bd(r.cv))))));
   $('rE').hidden=rows.length>0;$('rT').parentElement.hidden=!rows.length;$('rX').hidden=!rows.length;
 }
+/* quick choices fill the two dates; changing a date by hand makes it a custom range */
+const RANGE={month:'This month',prev:'Last month',year:'This year',last:'Last year',all:'All dates',own:'Custom dates'};
+function range(k){
+  const y=+T.slice(0,4),m=+T.slice(5,7)-1,d=(...x)=>iso(new Date(...x)),first=moves.filter(x=>x.teamId===$('rC').value).reduce((a,x)=>x.date<a?x.date:a,T);
+  const r={month:[d(y,m,1),T],prev:[d(y,m-1,1),d(y,m,0)],year:[d(y,0,1),T],last:[d(y-1,0,1),d(y-1,11,31)],all:[first,T]}[k];if(r)[$('rA').value,$('rU').value]=r;
+}
 $('rep').onclick=()=>{
-  opts($('rC'),pairs(cos),$('fCo').value||last.team||cos[0].id);$('rCB').hidden=cos.length<2;months();$('rpt').showModal();report();};
-function months(){const first=moves.filter(m=>m.teamId===$('rC').value).reduce((a,m)=>m.date<a?m.date:a,T).slice(0,7),l=[];for(let d=new Date(+T.slice(0,4),+T.slice(5,7)-1,1);iso(d).slice(0,7)>=first&&l.length<120;d.setMonth(d.getMonth()-1))l.push(iso(d).slice(0,7));opts($('rM'),l.map(m=>[m,MON(m)]),$('rM').value);}
-$('rC').onchange=()=>{months();report();};$('rM').onchange=report;$('rZ').onclick=()=>$('rpt').close();
+  opts($('rC'),pairs(cos),$('fCo').value||last.team||cos[0].id);$('rCB').hidden=cos.length<2;opts($('rQ'),Object.entries(RANGE),$('rQ').value||'month');$('rA').max=$('rU').max=T;
+  if($('rQ').value!=='own'||!$('rA').value)range($('rQ').value==='own'?($('rQ').value='month'):$('rQ').value);$('rpt').showModal();report();};
+$('rQ').onchange=()=>{range($('rQ').value);if($('rQ').value==='own')$('rA').focus();report();};
+$('rC').onchange=()=>{if($('rQ').value==='all')range('all');report();};$('rA').onchange=$('rU').onchange=()=>{$('rQ').value='own';report();};$('rZ').onclick=()=>$('rpt').close();
 $('rX').onclick=async()=>{
-  const b=$('rX');b.disabled=true;try{const L=await excel(),wb=L.utils.book_new(),{rows,br,mon,sold,m}=rp,n=v=>v==null?'':R(v),by=new Map(items.map(i=>[i.$id,i])),d=s=>s&&s!==NODATE?serial(s):'';
+  const b=$('rX');b.disabled=true;try{const L=await excel(),wb=L.utils.book_new(),{rows,br,mon,sold,from,till}=rp,n=v=>v==null?'':R(v),by=new Map(items.map(i=>[i.$id,i])),d=s=>s&&s!==NODATE?serial(s):'';
     const put=(name,a,w,...cols)=>{const s=L.utils.aoa_to_sheet(a);s['!cols']=w.map(wch=>({wch}));dates(s,a.length-1,...cols);L.utils.book_append_sheet(wb,s,name);};
     const sum=k=>n(rows.reduce((s,r)=>s+r[k],0));
-    put('Monthly report',[['Material name','Unit','Opening qty','Opening amount','Purchased qty','Of which free','Purchase amount',...br,'Total sold','Sold at purchase cost','Other qty','Other amount','Closing qty','Unit cost','Closing amount'],
+    put('Report',[[`${co($('rC').value).name}: ${showDate(from)} to ${showDate(till)}`],[],['Material name','Unit','Opening qty','Opening amount','Purchased qty','Of which free','Purchase amount',...br,'Total sold','Sold at purchase cost','Other qty','Other amount','Closing qty','Unit cost','Closing amount'],
       ...rows.map(r=>[r.i.name,r.i.unit||'',r.oq,n(r.ov),r.pq,r.pf,n(r.pv),...r.sb,r.sq,n(r.sv),r.xq,n(r.xv),r.cq,n(r.cost),n(r.cv)]),['Total','','',sum('ov'),'','',sum('pv'),...br.map(()=>''),'',sum('sv'),'',sum('xv'),'','',sum('cv')]],[36,9,11,14,12,12,15,...br.map(()=>9),10,20,10,13,11,11,15]);
     put('Purchases',[['Purchase request date','Requested by','Doctor','PO No','Date received','Invoice No','Supplier','Material name','Expiry','Qty','FOC','Price','Unit','Total','Department','Note'],
       ...mon.filter(x=>x.kind==='in').map(x=>{const i=by.get(x.itemId);return[d(x.reqDate),x.reqBy||'',x.doctor||'',x.po||'',d(x.date),x.inv||'',x.party||'',i.name,d(x.exp),R(x.qty-(x.free||0)),x.free||'',x.cost??'',i.unit||'',n(x.$v),x.dept||'',x.note||''];})],[14,18,18,12,13,14,30,36,12,8,8,10,9,11,14,26],'A','E','I');
     put('Sold to branches',[['Date','Branch','Material name','Qty','Unit','Unit purchase cost','Purchase cost','Reference','Note','Entered by'],
       ...sold.map(x=>{const i=by.get(x.itemId);return[d(x.date),x.party,i.name,x.qty,i.unit||'',x.$v==null?'':n(x.$v/x.qty),n(x.$v),x.inv||'',x.note||'',x.who||''];}),[],['Total by branch'],...br.map(b=>['',b,'','','','',n(sold.filter(x=>low(x.party)===low(b)).reduce((s,x)=>s+(x.$v||0),0))])],[13,16,36,8,9,18,14,14,26,18],'A');
-    L.writeFile(wb,`stock-report-${m}.xlsx`);say('Downloaded.');
+    L.writeFile(wb,`stock-report-${from}-to-${till}.xlsx`);say('Downloaded.');
   }catch(x){say(why(x));}b.disabled=false;
 };
 
