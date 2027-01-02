@@ -1,0 +1,25 @@
+[
+ {
+  "slug": "blackstone-hilton-buyout",
+  "kind": "blog",
+  "art": "blackstone-hilton-buyout",
+  "alt": "Drawing of a red hotel building on a desk chained to a heavy black ball marked DEBT 80%, with a wall chart that dips 70% and then climbs to an IPO arrow, a stack of gold coins, a card reading PROFIT $14B, a room key tagged 2007, a service bell and a signed loan paper",
+  "title": "Case study: Blackstone, Hilton and the buyout that nearly sank",
+  "summary": "A $26 billion hotel deal, mostly borrowed, was signed just before the 2008 crash. Patience turned it into a $14 billion profit.",
+  "body": [
+   "In mid-2007 the private equity firm Blackstone agreed to buy Hilton Hotels in a deal worth about $26 billion including debt. It offered $47.50 a share, 32% more than the stock's last price, and around 80% of the money was borrowed. Blackstone and its partners put in about $6.5 billion of their own.",
+   "The timing was terrible. Within months the financial crisis hit travel hard. In Blackstone's first 18 months as owner, Hilton's revenue fell by about a fifth and its core earnings by about 40%. Blackstone marked the value of its stake down by around 70%.",
+   "Instead of walking away, it dug in. It put more cash into the company and worked with lenders to restructure Hilton's debt early, before the bills came due. It hired a new chief executive, Chris Nassetta, who moved the head office from Beverly Hills to a suburb of Washington, D.C., and focused on culture and growth.",
+   "As travel recovered, so did Hilton. In December 2013 it returned to the stock market, raising roughly $2.3 billion. Hilton later split off the hotel property business as Park Hotels & Resorts and the timeshare arm as Hilton Grand Vacations.",
+   "It then sold its shares bit by bit, in 12 sales from 2014. The last shares went back to Hilton in May 2018. Over 11 years, Blackstone's profit came to about $14 billion."
+  ],
+  "matters": "Heavy borrowing leaves no room for a bad year, so if a loan starts to look shaky, talk to your lender early while you still have choices.",
+  "sources": [
+   ["BloombergQuint: Blackstone exits Hilton, earning $14 billion after 11 years", "https://www.bloombergquint.com/business/blackstone-is-said-to-plan-sale-of-remaining-stake-in-hilton"],
+   ["The Real Deal: Blackstone's overall profit from Hilton deal is $14B", "https://therealdeal.com/2018/05/18/blackstones-overall-profit-from-hilton-deal-14b/"],
+   ["Commercial Search: Hilton divestment vindicates Blackstone's patience", "https://www.commercialsearch.com/news/hilton-divestment-vindicates-blackstones-patience"],
+   ["Yahoo Finance (Skift): Hilton's massive IPO, 10 years later", "https://finance.yahoo.com/news/hilton-massive-ipo-10-years-192015447.html"],
+   ["The Daily Record: Blackstone Group firms up Wall Street status with Hilton purchase", "https://thedailyrecord.com/2007/07/05/blackstone-group-firms-up-wall-street-status-with-hilton-purchase/"]
+  ]
+ }
+]
